@@ -19,6 +19,9 @@ interface Props {
   focus: number | null;
 }
 
+/** True when every level in a round is nearly certain one way or the other. */
+const isDecided = (markets: MarketRow[]) => markets.every((m) => m.chance > 0.94 || m.chance < 0.06);
+
 /** Markets grouped by asset and deadline, with a ticket beside them. */
 export function TradeView({ assets, rows, positions, balance, now, act, busy, focus }: Props) {
   const [filter, setFilter] = useState("All");
@@ -31,9 +34,17 @@ export function TradeView({ assets, rows, positions, balance, now, act, busy, fo
   );
   const symbols = [...new Set(live.map((m) => m.asset))].sort();
   const visible = live.filter((m) => filter === "All" || m.asset === filter);
-  const rounds = new Map<string, MarketRow[]>();
-  for (const m of visible) rounds.set(`${m.asset}|${m.deadline}`, [...(rounds.get(`${m.asset}|${m.deadline}`) ?? []), m]);
-  const selected = live.find((m) => m.id === picked?.id) ?? visible[0];
+  const byRound = new Map<string, MarketRow[]>();
+  for (const m of visible) byRound.set(`${m.asset}|${m.deadline}`, [...(byRound.get(`${m.asset}|${m.deadline}`) ?? []), m]);
+  // Soonest first, with stocks after the rest. Rounds that are all but decided go last: there's little left to trade.
+  const order = (markets: MarketRow[]) => [Number(isDecided(markets)), markets[0].deadline, Number(isStock(assets.get(markets[0].asset)))];
+  const rounds = [...byRound.values()].sort((a, b) => order(a).map((n, i) => n - order(b)[i]).find((difference) => difference) ?? 0);
+  // Start on the most even market of the first round, and stay there while it's on the page.
+  const start = useRef<number | null>(null);
+  if (!visible.some((m) => m.id === start.current)) {
+    start.current = rounds[0]?.toSorted((a, b) => Math.abs(a.chance - 0.5) - Math.abs(b.chance - 0.5))[0].id ?? null;
+  }
+  const selected = live.find((m) => m.id === picked?.id) ?? live.find((m) => m.id === start.current);
   const side = selected?.id === picked?.id ? picked!.side : Side.Yes;
 
   const pick = (id: number, s: Side) => {
@@ -58,7 +69,7 @@ export function TradeView({ assets, rows, positions, balance, now, act, busy, fo
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid content-start gap-4">
-          {[...rounds.values()].map((markets) => (
+          {rounds.map((markets) => (
             <Round key={`${markets[0].asset}|${markets[0].deadline}`} markets={markets} now={now} selected={selected?.id} side={side} pick={pick} />
           ))}
         </div>
