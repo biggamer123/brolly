@@ -1,10 +1,12 @@
-# Keeps the demo markets going without a server: one pass of the bot every 10 minutes.
+# Keeps the demo markets going without a server: one pass of the bot about every 20 minutes.
+# GitHub delays or drops scheduled jobs when it's busy, most of all on the hour, hence the odd
+# minutes. Late is fine: a market can be settled any time in the 12 hours after it ends.
 # Off until the repository has a variable RUN_BOT=true and a secret HOUSE_SECRET, the secret key
 # of a testnet wallet that holds XLM and test dollars.
 name: Bot
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3,23,43 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
