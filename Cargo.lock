@@ -310,6 +310,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "closeline-price-log"
+version = "0.1.0"
+dependencies = [
+ "closeline-market",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "closeline-test-dollar"
 version = "0.1.0"
 dependencies = [

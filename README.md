@@ -31,7 +31,7 @@ npm install && npm run demo
 The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to spin a ticket through Yes, No, selling and cover, follow one from start to finish, try one at live prices, and see what cover would do for $500 of XLM. The last screen flies you through a letter into the app. It has four tabs, each with its own link, such as [`#protect`](https://biggamer123.github.io/closeline-stellar/#protect):
 
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
-2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.
+2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro, gold, or tokenized Nvidia, Tesla, Apple and S&P 500. Sell back any time before trading ends.
 3. **Launch.** Open your own market. You choose the asset, level and deadline. The contract chooses the price.
 4. **Receipts.** See the exact oracle prices each result came from. **Check** redoes the settlement in your browser and compares every price with Reflector's own history. Reflector keeps about 21 hours, so for older results it can only redo the maths, and says so.
 
@@ -47,7 +47,8 @@ Traders and pool creators are the other side of that. A creator puts up the pool
 |---|---|
 | Market contract | [`CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS`](https://stellar.expert/explorer/testnet/contract/CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS) |
 | Test dollar | [`CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR`](https://stellar.expert/explorer/testnet/contract/CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR) |
-| Contract code (SHA-256) | `a8cfadadf3c82e293ae6f048d9f61ad9e1c4a44f00669945f13c75aec1bbef8a` |
+| Price log for stocks | [`CAALGARVAXGKGF2U72LUFWR4P42O7RVPDLDY4N72MH6IAP7IVLG43PGF`](https://stellar.expert/explorer/testnet/contract/CAALGARVAXGKGF2U72LUFWR4P42O7RVPDLDY4N72MH6IAP7IVLG43PGF) |
+| Market contract code (SHA-256) | `a8cfadadf3c82e293ae6f048d9f61ad9e1c4a44f00669945f13c75aec1bbef8a` |
 | Oracles | Reflector [crypto](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) and [fiat](https://stellar.expert/explorer/testnet/contract/CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W) |
 
 Market #1, start to finish on December 22, 2026. "Bitcoin at or above $45,180 at 14:00 UTC?"
@@ -88,11 +89,22 @@ flowchart LR
 
 Anyone can call `settle`, and anyone can call `claim` for anyone. The money only ever goes to the ticket holder.
 
+### Tokenized stocks
+
+Reflector has no stock prices, and the services that sign them charge for it. So stocks work differently, and less trustlessly. Our bot copies the price of four tokenized stocks from [Kraken](https://www.kraken.com/xstocks) to a second contract, [`price-log`](contracts/price-log/src/lib.rs), every 5 minutes. The contract limits what the bot can do:
+
+- Each price can be posted once and never changed.
+- It has to arrive within 10 minutes of its time, and a market can't settle until those 10 minutes are up. So nobody can add a price once they can see how a market would end.
+- Its key can post prices and nothing else. It can't be replaced, and the contract can't be upgraded.
+
+The price for 14:35 is the close of Kraken's public 14:30 to 14:35 candle, so anyone can compare. **Check** in Receipts does it for you. The market contract reads this log exactly as it reads Reflector.
+
 ## Who you have to trust
 
-- **Reflector**, for prices. The rule above limits what one bad or missing price can do. It can't help if the oracle is wrong for the whole window.
+- **Us, for stocks.** We could post a wrong price. You could prove it from Kraken's record, but the contract couldn't undo it.
+- **Reflector**, for every other price. The rule above limits what one bad or missing price can do. It can't help if the oracle is wrong for the whole window.
 - **The admin**, for a little. It can list assets, set the volatility used for *new* markets, and pause opening and trading. It can't change a market, a result or a payout, can't swap a listed asset's oracle, and can't stop settling or claiming. The contract has no upgrade function.
-- **Not the bot.** [`bot/`](bot/src/run.js) opens the demo markets, settles and pays people out so they don't have to. It has no special rights. If it stops, anyone can press "Settle now" in Receipts.
+- **Not the bot, except for stocks.** [`bot/`](bot/src/run.js) opens the demo markets, settles and pays people out so they don't have to. It has no special rights there: if it stops, anyone can press "Settle now" in Receipts. Stock markets do need it. While it's down they stop trading, and one that ends with too few prices pays 50 cents a ticket.
 
 ## What's unfinished or simplified
 
@@ -102,7 +114,7 @@ Anyone can call `settle`, and anyone can call `claim` for anyone. The money only
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
 - **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
 - **Testnet entries expire.** Contract code there lasts about 7 days unless someone pays to renew it, which `scripts/extend.sh` does. An expired contract isn't lost: it can be restored, or `scripts/deploy.sh` puts up a new one and updates the app.
-- **The demo markets come from our bot**, which runs on a GitHub Actions schedule ([`bot.yml`](.github/workflows/bot.yml)). GitHub often starts scheduled jobs late, so a market can wait a while to settle. You don't have to: press "Settle now" in Receipts, or launch your own market.
+- **The demo markets and stock prices come from our bot**, one small program on one machine. While it's down, no new demo markets appear and stock markets stop. You can still settle a market yourself ("Settle now" in Receipts) or launch your own.
 
 ## Tests
 
@@ -110,22 +122,23 @@ Anyone can call `settle`, and anyone can call `claim` for anyone. The money only
 npm test
 ```
 
-44 tests: 34 for the contracts and 10 for the bot and app. The contract tests need Rust; `npm run test:js` runs the rest without it. The main ones:
+56 tests: 42 for the contracts and 14 for the bot and app. The contract tests need Rust; `npm run test:js` runs the rest without it. The main ones:
 
 - **Solvency:** 48 random markets, with random trades, price moves, gaps and outcomes. After everyone claims, the contract has paid out everything it owed and never more than it took in.
 - **Maths:** checked against high-precision reference values (`scripts/reference.py`) and round trips.
 - **Settlement:** missing prices, wild prices, late settlement, later windows, voids.
 - **Access:** who can call what, pausing, and slippage limits.
+- **Price log:** prices can't be changed, backdated or posted by anyone else, and a stock market opens, trades and settles on it.
 
 ## Deploying your own
 
 Needs Rust 1.100.1 with the `wasm32v1-none` target, and Stellar CLI 30.0.1.
 
 ```bash
-./scripts/deploy.sh
+./scripts/deploy.sh && ./scripts/deploy-stocks.sh
 ```
 
-Then `npm run bot` opens and settles the demo markets. To run it from GitHub instead, see the top of [`bot.yml`](.github/workflows/bot.yml).
+Then `npm run bot` opens and settles the demo markets and posts the stock prices. Keep it running.
 
 ## What's in here
 
@@ -133,9 +146,10 @@ Then `npm run bot` opens and settles the demo markets. To run it from GitHub ins
 |---|---|
 | `contracts/market` | The Closeline contract |
 | `contracts/pmamm` | The market maker's maths, usable on its own |
+| `contracts/price-log` | The price log for tokenized stocks |
 | `contracts/test-dollar` | The test token and faucet |
 | `app` | The web app: React, static files, no server |
-| `bot` | Opens demo markets, settles, pays out, and the terminal demo |
+| `bot` | Opens demo markets, settles, pays out, posts stock prices, and the terminal demo |
 
 ## What existed before this hackathon
 

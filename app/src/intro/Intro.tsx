@@ -163,7 +163,7 @@ function NoOperator({ onOpen }: { onOpen: (tab: Tab) => void }) {
       </div>
       <Reveal>
         <p className="mx-auto mt-8 max-w-3xl text-center text-muted">
-          You still have to trust Reflector for prices. Our admin key can list assets and pause new trades, but it can't change a market, a result or a payout.{" "}
+          You still have to trust Reflector for prices, and us for stocks: no oracle on Stellar has those for free, so we copy them from Kraken, and anyone can compare. Our admin key can list assets and pause new trades, but it can't change a market, a result or a payout.{" "}
           <button type="button" onClick={() => onOpen("receipts")} className="text-foreground underline underline-offset-4">
             Check a receipt yourself
           </button>
@@ -189,7 +189,7 @@ function Proof({ title, text, children }: { title: string; text: string; childre
 
 const WAYS: { tab: Tab; title: string; text: string; color: string }[] = [
   { tab: "protect", title: "Protect", text: "Say what you hold and pick a level. Get paid if the price ends below it.", color: "bg-no" },
-  { tab: "markets", title: "Markets", text: "Buy Yes or No on six assets, and sell back whenever you like.", color: "bg-yes" },
+  { tab: "markets", title: "Markets", text: "Buy Yes or No on crypto, gold, the euro and tokenized stocks. Sell back whenever you like.", color: "bg-yes" },
   { tab: "launch", title: "Launch", text: "Ask your own question about a price. The contract sets the odds, and you earn the fees.", color: "bg-[#ffd166]" },
   { tab: "receipts", title: "Receipts", text: "See the exact prices behind every result, and check them against the oracle.", color: "bg-up" },
 ];
@@ -216,7 +216,8 @@ function WaysIn({ onOpen }: { onOpen: (tab: Tab) => void }) {
 
 const QUESTIONS = [
   ["Is this real money?", "No. It runs on Stellar's test network with free test dollars, and it hasn't been audited. The wallet is a key kept in your browser, which is fine for test money and wrong for real money."],
-  ["Who decides if I won?", "The contract. Ten minutes after the deadline, anyone can press Settle. It reads Reflector's price for every five minutes of the window, averages them and compares the average with your level."],
+  ["Which stocks can I trade?", "Tokenized Nvidia, Tesla, Apple and an S&P 500 fund. No oracle on Stellar has stock prices for free, so our bot copies Kraken's to a public log every five minutes. A price can be posted once, within ten minutes, and never changed. You're trusting us to copy honestly, and Receipts lets you check every price against Kraken."],
+  ["Who decides if I won?", "The contract. Ten minutes after the deadline, anyone can press Settle. It reads the oracle's price for every five minutes of the window, averages them and compares the average with your level."],
   ["Could someone push the price at the last second?", "One odd price can't decide it. The result is an average, and any price more than 10% away from the middle of the window is dropped."],
   ["What if the oracle goes down?", "The contract tries the next two windows. If prices are still missing, or nobody settles within 12 hours, every ticket pays 50¢."],
   ["Where does the money come from?", "From the other side of the trade. Whoever opens a market puts up a pool, earns the 2% fee on each trade, and can end up with more or less than they put in."],

@@ -1,0 +1,17 @@
+[package]
+name = "closeline-price-log"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A public, append-only price log for assets that no oracle on Stellar covers."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+closeline-market = { path = "../market" }

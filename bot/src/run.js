@@ -3,14 +3,18 @@
 //   2. claims for everyone who traded, so winnings arrive by themselves,
 //   3. opens the demo rounds that should exist (see plan.js).
 //
-// It holds no special power. Anyone can open, settle and claim: if this bot stops, trading and
-// settlement carry on for whoever calls the contract.
+// It holds no special power over markets. Anyone can open, settle and claim: if this bot stops,
+// trading and settlement carry on for whoever calls the contract.
+//
+// It also posts stock prices every 5 minutes (see poster.js), from a wallet of its own. That part
+// does matter: without it, stock markets stop trading, and any that end meanwhile pay 50 cents.
 //
 //   node bot/src/run.js          keep running
 //   node bot/src/run.js --once   one pass
 import { scValToNative, xdr } from "@stellar/stellar-sdk";
 import { DOLLAR, OUTCOME, connect, deployment, houseKeypair, read, send, server } from "./chain.js";
 import { effectiveSecs, levelFor, roundsAt, toUnits } from "./plan.js";
+import { startPosting } from "./poster.js";
 
 const DAY = 86_400;
 const SEED = 500n * DOLLAR;
@@ -167,6 +171,7 @@ async function attempt(what, work, tries = 1) {
 }
 
 log(`house wallet ${house.publicKey()}, contract ${deployment.market}`);
+if (deployment.priceLog) await startPosting(log, once);
 for (;;) {
   await attempt("pass", pass);
   if (once) break;

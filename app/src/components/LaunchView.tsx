@@ -4,7 +4,8 @@ import type { Asset, MarketRow } from "../lib/chain.ts";
 import { look } from "../lib/assets.ts";
 import { parsePrice, parseUnits, percent, priceText, usd, toDollars, when } from "../lib/format.ts";
 import { fairChance } from "../lib/model.ts";
-import { AmountInput, Card, Chip, PrimaryButton, Row } from "./bits.tsx";
+import { isStock } from "../lib/kraken.ts";
+import { AmountInput, Card, Chip, PrimaryButton, Row, StockNote } from "./bits.tsx";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -91,6 +92,11 @@ export function LaunchView({ assets, rows, now, act, busy, onOpened }: { assets:
           <Row label="You put in">{seed ? usd(toDollars(seed)) : "–"}</Row>
         </dl>
         <p className="mt-2 mb-4 text-sm text-muted">Your pool takes the other side of trades and earns a 2% fee on each. After settlement you get back what's left, which can be more or less than you put in.</p>
+        {isStock(asset) && (
+          <div className="mb-4">
+            <StockNote />
+          </div>
+        )}
         {problem && <p className="mb-3 text-sm text-no">{problem}</p>}
         <PrimaryButton busy={busy} disabled={!level || !seed || !!problem} onClick={open}>
           Open market

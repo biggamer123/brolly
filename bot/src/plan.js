@@ -1,13 +1,15 @@
 // Which demo markets should be open right now. Pure functions: no chain, no clock.
 
+import { STOCKS } from "./stocks.js";
+
 const MIN = 60;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 const STEP = 5 * MIN; // Reflector's resolution
 
 const ALWAYS = ["BTC", "ETH", "SOL", "XLM"];
-// Their home markets close, and a price that can't move makes a silly market.
-const WEEKDAYS = ["EUR", "GOLD"];
+// Their home markets close, and a price that hardly moves makes a silly market.
+const WEEKDAYS = ["EUR", "GOLD", ...STOCKS];
 
 /** Three levels a day per asset, near 30%, 50% and 70%, settling at 20:00 UTC on an hour of prices. */
 const DAILY = { hour: 20, window: HOUR, chances: [0.7, 0.5, 0.3], minAhead: 6 * HOUR };
@@ -43,7 +45,7 @@ export function roundsAt(now) {
   return rounds;
 }
 
-/** Do FX and gold trade on the day of `deadline`, with prices already moving at `now`? */
+/** Do FX, gold and stocks trade on the day of `deadline`, with prices already moving at `now`? */
 function tradesAt(deadline, now) {
   const closed = (t) => {
     const d = new Date(t * 1000);

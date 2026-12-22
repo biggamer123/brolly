@@ -87,3 +87,8 @@ export function AmountInput({ label, value, onChange, prefix = "$" }: { label: s
     </div>
   );
 }
+
+/** Said wherever someone trades a stock, because it's the one price they have to trust us for. */
+export function StockNote() {
+  return <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">We copy this price from Kraken every 5 minutes, so here you're trusting us. Receipts lets you check each one against Kraken.</p>;
+}

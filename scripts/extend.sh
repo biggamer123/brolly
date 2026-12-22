@@ -25,3 +25,7 @@ done
 extend "market contract" "$DAYS" --contract-id "$(field market)"
 extend "dollar contract" "$DAYS" --contract-id "$(field dollar)"
 [ -z "$DOLLAR_HASH" ] || extend "dollar code" "$DAYS" --wasm-hash "$DOLLAR_HASH"
+if [ "$(field priceLog)" != undefined ]; then
+  extend "price log" "$DAYS" --contract-id "$(field priceLog)"
+  extend "price log code" "$DAYS" --wasm-hash "$(field priceLogWasmHash)"
+fi

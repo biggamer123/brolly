@@ -23,11 +23,13 @@ class RoomyServer extends rpc.Server {
 }
 export const server = new RoomyServer(deployment.rpcUrl);
 
-/** The house wallet: HOUSE_SECRET on a server, or the key scripts/deploy.sh made. */
-export function houseKeypair() {
-  const secret =
-    process.env.HOUSE_SECRET ||
-    execFileSync("stellar", ["keys", "secret", "house", "--config-dir", `${root}keys/stellar`], { encoding: "utf8" });
+/** The house wallet opens markets and settles. The poster wallet can only post stock prices. */
+export const houseKeypair = () => keypair("house", process.env.HOUSE_SECRET);
+export const posterKeypair = () => keypair("poster", process.env.POSTER_SECRET);
+
+/** A secret key from the environment on a server, or the one the deploy scripts made in keys/. */
+function keypair(name, secret) {
+  secret ||= execFileSync("stellar", ["keys", "secret", name, "--config-dir", `${root}keys/stellar`], { encoding: "utf8" });
   return Keypair.fromSecret(secret.trim());
 }
 

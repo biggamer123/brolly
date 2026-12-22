@@ -5,7 +5,8 @@ import { Outcome, Side, quoteBuy, recentPrices, type Asset, type MarketRow, type
 import { cents, countdown, parseUnits, percent, priceText, toDollars, usd, when } from "../lib/format.ts";
 import { Holdings } from "./Holdings.tsx";
 import { PriceChart, type Point } from "./PriceChart.tsx";
-import { AmountInput, AssetBadge, Card, Chip, PrimaryButton, Row } from "./bits.tsx";
+import { isStock, sourceOf } from "../lib/kraken.ts";
+import { AmountInput, AssetBadge, Card, Chip, PrimaryButton, Row, StockNote } from "./bits.tsx";
 
 interface Props {
   assets: Map<string, Asset>;
@@ -176,7 +177,12 @@ function Ticket({ market, asset, side, setSide, balance, act, busy }: { market: 
         {look(market.asset).name} {yes ? "at or above" : "below"} {priceText(market.level)}?
       </h2>
       <p className="mb-4 text-sm text-muted">{when(market.deadline)}</p>
-      <PriceChart points={points} level={market.level} label="Reflector oracle price" />
+      <PriceChart points={points} level={market.level} label={isStock(asset) ? "Price, copied from Kraken" : "Reflector oracle price"} />
+      {isStock(asset) && (
+        <div className="mt-3">
+          <StockNote />
+        </div>
+      )}
       <div className="my-4 grid grid-cols-2 gap-2" role="group" aria-label="Side">
         <button type="button" aria-pressed={yes} onClick={() => setSide(Side.Yes)} className={`font-display rounded-xl border py-2 font-semibold ${yes ? "border-yes bg-yes/15" : "border-line text-muted hover:border-muted"}`}>
           Yes {cents(market.chance)}
@@ -206,7 +212,7 @@ function Ticket({ market, asset, side, setSide, balance, act, busy }: { market: 
         </PrimaryButton>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted">
-        Decided by Reflector's average price over the last {Math.round(market.window / 60)} minutes before the deadline.
+        Decided by {sourceOf(asset)}'s average price over the last {Math.round(market.window / 60)} minutes before the deadline.
         {market.fair != null && <> The model puts Yes at {percent(market.fair)}.</>}
       </p>
     </Card>

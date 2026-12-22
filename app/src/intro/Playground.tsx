@@ -14,7 +14,7 @@ const SPANS = [
   { label: "3 days", phrase: "3 days from now", secs: 72 * HOUR },
   { label: "1 week", phrase: "a week from now", secs: 168 * HOUR },
 ];
-const FIRST = ["XLM", "BTC", "ETH", "SOL", "GOLD", "EUR"];
+const FIRST = ["XLM", "BTC", "ETH", "NVDAx", "TSLAx", "GOLD"];
 
 /** A pretend ticket at live prices, using the same formula the contract opens markets with. */
 export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset>; rows: MarketRow[] | null; onOpen: () => void }) {

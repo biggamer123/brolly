@@ -3,6 +3,7 @@ import type { Act } from "../App.tsx";
 import { look } from "../lib/assets.ts";
 import { Outcome, fetchFixing, pricesBetween, type Asset, type Fixing, type MarketRow } from "../lib/chain.ts";
 import { clock, countdown, priceText, when } from "../lib/format.ts";
+import { compareWithKraken, isStock } from "../lib/kraken.ts";
 import { average, completeWindow } from "../lib/model.ts";
 import { AssetBadge, Card } from "./bits.tsx";
 
@@ -29,7 +30,7 @@ export function ReceiptsView({ rows, assets, now, act, busy }: { rows: MarketRow
     <>
       <h1 className="font-display text-2xl font-semibold">Receipts</h1>
       <p className="mt-2 mb-5 max-w-2xl text-muted">
-        The contract settles each market from Reflector's prices and keeps every price it used. Check compares a receipt with Reflector's own history, in your browser.
+        The contract settles each market from the oracle's prices and keeps every price it used. Check compares a receipt with the oracle's own history, and for stocks with Kraken's, in your browser.
       </p>
       {!receipts.length && (
         <Card>
@@ -105,7 +106,7 @@ function ReceiptCard({ markets, asset, act, busy }: { markets: MarketRow[]; asse
         {fixing && checks && (
           <div className="mt-4 border-t border-line pt-4 text-sm">
             <p className={`mb-2 font-medium ${failed ? "text-no" : "text-up"}`}>
-              {failed ? "Something doesn't match." : skipped ? "The maths matches. The prices are too old to compare." : "Everything matches."}
+              {failed ? "Something doesn't match." : skipped ? "The maths matches. Not every price could be compared." : "Everything matches."}
             </p>
             <ul className="space-y-1">
               {checks.map((c) => (
@@ -164,11 +165,21 @@ async function verify(fixing: Fixing, markets: MarketRow[], asset: Asset): Promi
   ];
   const history = await pricesBetween(asset, start, end);
   if (!history.size) {
-    checks.push({ name: "Not compared with Reflector's history.", ok: null, detail: "Reflector only keeps about 21 hours of it, and this window is older." });
+    const kept = isStock(asset) ? "Our price log keeps two days" : "Reflector only keeps about 21 hours";
+    checks.push({ name: "Not compared with the oracle's history.", ok: null, detail: `${kept} of it, and this window is older.` });
     return checks;
   }
   const expected = completeWindow(history, start, end, asset.resolution);
   const same = expected != null && expected.length === used.length && expected.every((p, i) => p.price === used[i].price && p.timestamp === used[i].timestamp);
-  checks.push({ name: "Every price matches Reflector's own history", ok: same, detail: `${history.size} prices, ${clock(start)} to ${clock(end)}` });
+  checks.push({ name: `Every price matches ${isStock(asset) ? "our price log" : "Reflector's own history"}`, ok: same, detail: `${history.size} prices, ${clock(start)} to ${clock(end)}` });
+  if (isStock(asset)) {
+    try {
+      const kraken = await compareWithKraken(asset, used);
+      if (kraken) checks.push({ name: "Every price matches Kraken's own record", ok: kraken.matching === used.length, detail: `${kraken.matching} of ${used.length}` });
+      else checks.push({ name: "Not compared with Kraken.", ok: null, detail: "Kraken only keeps 60 hours of 5-minute prices." });
+    } catch (error) {
+      checks.push({ name: "Not compared with Kraken.", ok: null, detail: error instanceof Error ? error.message : String(error) });
+    }
+  }
   return checks;
 }
