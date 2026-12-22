@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BusyLabel, Card, Logo } from "./components/bits.tsx";
 import { LaunchView } from "./components/LaunchView.tsx";
 import { ProtectView } from "./components/ProtectView.tsx";
@@ -44,6 +44,15 @@ export function App() {
     history.replaceState(null, "", `#${id}`);
     appTop.current?.scrollIntoView();
   }, []);
+  // A link to a tab, followed while the page is already open.
+  useEffect(() => {
+    const follow = () => {
+      const id = linkedTab();
+      if (id) openTab(id);
+    };
+    addEventListener("hashchange", follow);
+    return () => removeEventListener("hashchange", follow);
+  }, [openTab]);
   const showIntro = () => {
     setIntro(true);
     history.replaceState(null, "", location.pathname + location.search);
@@ -84,7 +93,7 @@ export function App() {
             <button type="button" onClick={showIntro} title="What is Closeline?">
               <Logo />
             </button>
-            <nav aria-label="Sections" className="scroll-thin order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+            <nav aria-label="Sections" className="scroll-thin order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
               {TABS.map(({ id, label }) => (
                 <button
                   key={id}
