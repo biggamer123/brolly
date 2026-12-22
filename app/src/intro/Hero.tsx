@@ -118,29 +118,35 @@ export function Hero({ assets, rows, onOpen, onExplain }: Props) {
 function Futures({ line, moveTo, past, price, yes, now }: { line: number; moveTo: (distance: number) => void; past: number[] | null; price: string; yes: number; now: number | null }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const dots = useRef<HTMLCanvasElement>(null);
   const threads = useMemo(makeThreads, []);
   const latest = useRef({ line, past });
   latest.current = { line, past };
 
   useEffect(() => {
-    const [frame, surface] = [box.current, canvas.current];
-    const pen = surface?.getContext("2d");
-    if (!frame || !surface || !pen) return;
+    const [frame, surface, overlay] = [box.current, canvas.current, dots.current];
+    const [pen, dotPen] = [surface?.getContext("2d"), overlay?.getContext("2d")];
+    if (!frame || !surface || !overlay || !pen || !dotPen) return;
     const still = reducedMotion();
     const colour = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const [blue, red] = [colour("--color-yes"), colour("--color-no")];
     /** How far each thread has turned from red (0) to blue (1). */
-    const turned = threads.map((t) => (t.end >= latest.current.line ? 1 : 0));
+    const turned: number[] = threads.map((t) => (t.end >= latest.current.line ? 1 : 0));
     const show = { grown: still ? 1 : 0, past: 0 };
     const growing = gsap.to(show, { grown: 1, duration: still ? 0 : 2.6, delay: still ? 0 : 0.4, ease: "power2.out" });
     let pastShown = false;
     let [width, height] = [0, 0];
     const measure = () => {
-      const scale = Math.min(2, devicePixelRatio);
+      const scale = Math.min(1.5, devicePixelRatio);
       [width, height] = [frame.clientWidth, frame.clientHeight];
-      [surface.width, surface.height] = [width * scale, height * scale];
-      pen.setTransform(scale, 0, 0, scale, 0, 0);
+      for (const [layer, itsPen] of [[surface, pen], [overlay, dotPen]] as const) {
+        [layer.width, layer.height] = [width * scale, height * scale];
+        itsPen.setTransform(scale, 0, 0, scale, 0, 0);
+      }
+      drawn = "";
     };
+    /** What the threads looked like when they were last drawn. They're redrawn only when that changes. */
+    let drawn = "";
 
     const draw = (seconds: number) => {
       const { line, past } = latest.current;
@@ -148,11 +154,39 @@ function Futures({ line, moveTo, past, price, yes, now }: { line: number; moveTo
       const [start, end] = [width * 0.3, width - gutter];
       const x = (t: number) => start + (end - start) * t;
       const y = (distance: number) => height / 2 - (distance / REACH) * (height / 2);
+
+      if (!still && show.grown > 0.98) {
+        dotPen.clearRect(0, 0, width, height);
+        threads.forEach((thread, i) => {
+          if (i % 2) return;
+          const t = (seconds * 0.11 + thread.phase) % 1;
+          const k = Math.min(POINTS - 1, Math.floor(t * POINTS));
+          const part = t * POINTS - k;
+          dotPen.fillStyle = turned[i] > 0.5 ? blue : red;
+          dotPen.globalAlpha = Math.sin(t * Math.PI);
+          dotPen.beginPath();
+          dotPen.arc(x(t), y(thread.path[k] * (1 - part) + thread.path[k + 1] * part), 2.1, 0, 7);
+          dotPen.fill();
+        });
+      }
+
+      if (past && !pastShown) {
+        pastShown = true;
+        gsap.to(show, { past: 1, duration: still ? 0 : 1.4, ease: "power2.inOut" });
+      }
+      let turning = 0;
+      threads.forEach((thread, i) => {
+        const change = (thread.end >= line ? 1 : 0) - turned[i];
+        turned[i] = still || Math.abs(change) < 0.02 ? turned[i] + change : turned[i] + change * 0.14;
+        turning += turned[i];
+      });
+      const look = `${show.grown}|${show.past}|${past?.length}|${turning}`;
+      if (look === drawn) return;
+      drawn = look;
+
       pen.clearRect(0, 0, width, height);
       pen.lineJoin = "round";
-
       threads.forEach((thread, i) => {
-        turned[i] += ((thread.end >= line ? 1 : 0) - turned[i]) * (still ? 1 : 0.14);
         const reached = show.grown * POINTS;
         pen.beginPath();
         pen.moveTo(x(0), y(0));
@@ -171,22 +205,9 @@ function Futures({ line, moveTo, past, price, yes, now }: { line: number; moveTo
           pen.beginPath();
           pen.arc(x(1), y(thread.end), 2.4, 0, 7);
           pen.fill();
-          if (!still && i % 2 === 0) {
-            const t = (seconds * 0.11 + thread.phase) % 1;
-            const k = Math.min(POINTS - 1, Math.floor(t * POINTS));
-            const part = t * POINTS - k;
-            pen.globalAlpha = Math.sin(t * Math.PI);
-            pen.beginPath();
-            pen.arc(x(t), y(thread.path[k] * (1 - part) + thread.path[k + 1] * part), 2.1, 0, 7);
-            pen.fill();
-          }
         }
       });
 
-      if (past && !pastShown) {
-        pastShown = true;
-        gsap.to(show, { past: 1, duration: still ? 0 : 1.4, ease: "power2.inOut" });
-      }
       pen.globalAlpha = 1;
       pen.strokeStyle = "#e7eef3";
       pen.lineWidth = 2.5;
@@ -251,6 +272,7 @@ function Futures({ line, moveTo, past, price, yes, now }: { line: number; moveTo
         onPointerMove={drag}
       >
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        <canvas ref={dots} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-x-0 h-0" style={{ top }}>
           <div className="absolute inset-x-0 -top-px h-0.5 bg-linear-to-r from-transparent via-white/90 to-white shadow-[0_0_18px_2px_rgb(255_255_255/0.45)]" />
           <p className="font-display absolute right-4 bottom-8 text-right leading-none font-semibold text-yes select-none lg:right-8">

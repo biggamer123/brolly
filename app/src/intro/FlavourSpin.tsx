@@ -84,13 +84,14 @@ export function FlavourSpin({ rows }: { rows: MarketRow[] | null }) {
   return (
     <section ref={track} aria-label="Yes, No, selling and cover" className="relative h-[360svh] text-ink">
       <div className="sticky top-0 h-svh overflow-hidden" style={{ background: sides[from].colour }}>
-        {from < last && <div className="absolute inset-0" style={{ background: sides[from + 1].colour, clipPath: `circle(${part * 82}% at 50% 48%)` }} />}
+        {/* Big enough at full size to cover the corners. Scaling it is cheap; clipping would repaint. */}
+        {from < last && <div className="absolute top-[48%] left-1/2 size-[160vmax] rounded-full will-change-transform" style={{ background: sides[from + 1].colour, transform: `translate(-50%, -50%) scale(${part})` }} />}
 
         {sides.map(({ word }, i) => (
           <p
             key={word}
             aria-hidden="true"
-            className="font-display absolute inset-x-0 top-[37%] text-center md:top-[46%] leading-none font-bold tracking-tighter whitespace-nowrap text-white/35 select-none"
+            className="font-display absolute inset-x-0 top-[37%] text-center md:top-[46%] leading-none font-bold tracking-tighter whitespace-nowrap text-white/35 will-change-transform select-none"
             style={{ fontSize: `min(${132 / word.length}vw, 78svh)`, transform: `translateY(calc(-50% + ${(i - turn) * 105}svh))`, visibility: Math.abs(i - turn) < 1 ? "visible" : "hidden" }}
           >
             {word}
@@ -102,14 +103,15 @@ export function FlavourSpin({ rows }: { rows: MarketRow[] | null }) {
             key={i}
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className={`absolute ${i % 2 ? "max-md:hidden" : ""}`}
+            className={`absolute will-change-transform ${i % 2 ? "max-md:hidden" : ""}`}
             style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, transform: `translate(-50%, ${((turn * (i % 3 ? -70 : 55)) % 140) * (i % 2 ? 1 : -1)}px) rotate(${tilt + turn * (i % 2 ? 360 : -360)}deg)` }}
           >
             <path d={side.icon} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         ))}
 
-        <div className="ticket-shadow absolute inset-x-0 top-[37%] flex md:top-[46%] -translate-y-1/2 justify-center [perspective:1400px]">
+        <div className="absolute inset-x-0 top-[37%] flex md:top-[46%] -translate-y-1/2 justify-center [perspective:1400px]">
+          <div className="absolute top-[16%] h-full w-[min(37svh,56vw,344px)] will-change-transform" style={{ background: "radial-gradient(closest-side, rgb(0 0 0 / 0.42), transparent)", transform: `scale(${0.55 + 0.95 * Math.abs(Math.cos((turn - REST / 180) * Math.PI))}, 1.25)` }} />
           <Ticket sides={sides} turn={turn} />
         </div>
 
@@ -143,18 +145,28 @@ function Ticket({ sides, turn }: { sides: Flavour[]; turn: number }) {
   return (
     <div className="relative aspect-[2/3] w-[min(37svh,56vw,344px)] [transform-style:preserve-3d]" style={{ transform: `rotateZ(${-7 + lean * 11}deg) rotateX(${6 - lean * 4}deg) rotateY(${turn * 180 - REST}deg) scale(${1 - lean * 0.06})` }}>
       {/* Thin layers between the two faces make its edge. */}
-      {[-9, -6, -3, 0, 3, 6, 9].map((z) => (
-        <div key={z} className="ticket-shape absolute inset-0 bg-[#26343d]" style={{ transform: `translateZ(${z}px)` }} />
+      {[-6, -2, 2, 6].map((z) => (
+        <Shape key={z} fill="#26343d" style={{ transform: `translateZ(${z}px)` }} />
       ))}
-      <Face side={front} style={{ transform: "translateZ(10px)" }} />
-      <Face side={back} style={{ transform: "rotateY(180deg) translateZ(10px)" }} />
+      <Face side={front} style={{ transform: "translateZ(8px)" }} />
+      <Face side={back} style={{ transform: "rotateY(180deg) translateZ(8px)" }} />
     </div>
+  );
+}
+
+/** A ticket's outline: rounded, with a bite out of each side where the stub tears off. */
+function Shape({ fill, className = "", style }: { fill: string; className?: string; style?: CSSProperties }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 200 300" className={`absolute inset-0 h-full w-full ${className}`} style={style}>
+      <path fill={fill} d="M15 0 H185 A15 15 0 0 1 200 15 V203 A9 9 0 0 0 200 221 V285 A15 15 0 0 1 185 300 H15 A15 15 0 0 1 0 285 V221 A9 9 0 0 0 0 203 V15 A15 15 0 0 1 15 0 Z" />
+    </svg>
   );
 }
 
 function Face({ side, style }: { side: Flavour; style: CSSProperties }) {
   return (
-    <div aria-hidden="true" className="ticket-shape absolute inset-0 flex flex-col bg-background p-[8%] text-foreground [backface-visibility:hidden]" style={style}>
+    <div aria-hidden="true" className="absolute inset-0 flex flex-col p-[8%] text-foreground will-change-transform [backface-visibility:hidden]" style={style}>
+      <Shape fill="var(--color-background)" className="-z-10" />
       <div className="flex items-center justify-between">
         <img src="./icon.svg" width="34" height="34" alt="" />
         <span className="font-display font-semibold">closeline</span>

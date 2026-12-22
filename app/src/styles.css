@@ -60,18 +60,6 @@ button:not(:disabled),
     transform: translateY(22px);
   }
 }
-/* A ticket: rounded, with a bite out of each side where the stub tears off. */
-.ticket-shape {
-  border-radius: 26px;
-  --bite: radial-gradient(circle 15px at 0 71%, transparent 98%, #000) left, radial-gradient(circle 15px at 100% 71%, transparent 98%, #000) right;
-  mask: var(--bite);
-  mask-size: 51% 100%;
-  mask-repeat: no-repeat;
-}
-.ticket-shadow {
-  filter: drop-shadow(0 36px 40px rgb(0 0 0 / 0.35));
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
