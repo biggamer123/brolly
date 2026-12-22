@@ -15,12 +15,15 @@ const WEEKDAYS = ["EUR", "GOLD", ...STOCKS];
 const DAILY = { hour: 20, window: HOUR, chances: [0.7, 0.5, 0.3], minAhead: 6 * HOUR };
 /** One at-the-money market every four hours, settling on 15 minutes of prices, to watch one finish. */
 const QUICK = { assets: ["BTC", "XLM"], every: 4 * HOUR, window: 15 * MIN, chances: [0.5], minAhead: 45 * MIN };
-/** Levels well under the price, for people covering something they hold. Fridays at 18:00 UTC. */
-const COVER = { assets: ["BTC", "ETH", "XLM"], weekday: 5, hour: 18, window: HOUR, chances: [0.9, 0.75], minAhead: DAY };
+/**
+ * Levels well under the price, for people covering something they hold. Fridays at 18:00 UTC. Cover is
+ * bought in bigger amounts and these run for a week, so they get ten times the usual pool.
+ */
+const COVER = { assets: ["BTC", "ETH", "XLM"], weekday: 5, hour: 18, window: HOUR, chances: [0.9, 0.75], minAhead: DAY, seed: 5_000 };
 
 /**
  * The rounds that should exist at `now` (unix seconds).
- * @returns {{asset: string, deadline: number, window: number, chances: number[]}[]}
+ * @returns {{asset: string, deadline: number, window: number, chances: number[], seed?: number}[]} `seed` in dollars
  */
 export function roundsAt(now) {
   const rounds = [];
@@ -40,7 +43,7 @@ export function roundsAt(now) {
   let cover = Math.floor(now / DAY) * DAY + COVER.hour * HOUR;
   while (cover - now < COVER.minAhead || new Date(cover * 1000).getUTCDay() !== COVER.weekday) cover += DAY;
   for (const asset of COVER.assets) {
-    rounds.push({ asset, deadline: cover, window: COVER.window, chances: COVER.chances });
+    rounds.push({ asset, deadline: cover, window: COVER.window, chances: COVER.chances, seed: COVER.seed });
   }
   return rounds;
 }

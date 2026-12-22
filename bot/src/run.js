@@ -17,7 +17,8 @@ import { effectiveSecs, levelFor, roundsAt, toUnits } from "./plan.js";
 import { startPosting } from "./poster.js";
 
 const DAY = 86_400;
-const SEED = 500n * DOLLAR;
+/** Dollars in a pool, unless its round asks for more. */
+const SEED = 500;
 const SETTLE_DELAY = 600;
 /** Keep this much XLM for settling: stop opening new markets below it. */
 const RESERVE_XLM = 500;
@@ -90,7 +91,7 @@ async function openLevel(round, asset, level) {
       level: toUnits(level, asset.decimals),
       deadline: BigInt(round.deadline),
       window: BigInt(round.window),
-      seed: SEED,
+      seed: BigInt(round.seed ?? SEED) * DOLLAR,
     }),
   );
   log(`opened #${id}: ${round.asset} at or above ${level}, ${new Date(round.deadline * 1000).toISOString()} (${feeXlm?.toFixed(1)} XLM)`);

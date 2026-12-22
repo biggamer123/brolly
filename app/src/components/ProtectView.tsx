@@ -46,6 +46,9 @@ export function ProtectView({ rows, now, act, busy }: { rows: MarketRow[]; now: 
     };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const price = cost?.key === key ? cost.units : null;
+  // A ticket should cost about its chance of paying. A pool too small for this much cover charges more.
+  const each = price != null && cover ? Number(price) / Number(cover) : null;
+  const thin = each != null && market != null && each > (1 - market.chance) * 1.2 + 0.03;
 
   if (!market) {
     return (
@@ -115,6 +118,7 @@ export function ProtectView({ rows, now, act, busy }: { rows: MarketRow[]; now: 
           <Row label="Costs">{price != null ? usd(toDollars(price)) : problem ? "–" : "Working it out…"}</Row>
         </dl>
         <p className="mt-2 mb-4 text-sm text-muted">Sized to the fall to your level plus 5% more. It pays on the average price over the last {Math.round(market.window / 60)} minutes, all or nothing.</p>
+        {thin && <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm">This pool is small for that much cover, so the price is well above the chance of paying. Try another level, or cover less.</p>}
         {problem && <p className="mb-3 text-sm text-no">{problem}</p>}
         <PrimaryButton tone="no" busy={busy} disabled={price == null} onClick={buy}>
           Buy cover

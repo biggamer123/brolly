@@ -30,7 +30,7 @@ function flavours(rows: MarketRow[] | null): Flavour[] {
     { word: "YES", colour: "#4d8dff", label: "Yes", stub: `XLM at or above ${line}`, number: cents(chance), about: "a Yes ticket now", text: "You think the price ends above the line. If it does, every Yes ticket pays $1.", icon: "M5 15 L12 8 L19 15" },
     { word: "NO", colour: "#ff5c63", label: "No", stub: `XLM below ${line}`, number: cents(1 - chance), about: "a No ticket now", text: "You think it ends below. If it does, every No ticket pays $1. Yes and No always add up to a dollar.", icon: "M5 9 L12 16 L19 9" },
     { word: "SELL", colour: "#ffd166", label: "Sell back", stub: "Before trading ends", number: "$9.60", about: "back right away, from a $10 ticket", text: "Changed your mind? Sell to the pool at the price right now. You don't have to wait for the end.", icon: "M8 5 L4 9 L8 13 M4 9 H15 A5 5 0 0 1 15 19 H9" },
-    { word: "COVER", colour: "#2fd08a", label: "Cover", stub: "XLM below $0.105 on Friday", number: "$50.19", about: "if XLM ends below $0.105, for $18.69", text: "Hold XLM? A No ticket pays when the price drops, so it makes up for some of what you'd lose.", icon: "M12 3 L19 6 V12 C19 16 16 19 12 21 C8 19 5 16 5 12 V6 Z" },
+    { word: "COVER", colour: "#2fd08a", label: "Cover", stub: "XLM below $0.1085 on Friday", number: "$49.87", about: "if XLM ends below $0.1085, for $12.54", text: "Hold XLM? A No ticket pays when the price drops, so it makes up for some of what you'd lose.", icon: "M12 3 L19 6 V12 C19 16 16 19 12 21 C8 19 5 16 5 12 V6 Z" },
   ];
 }
 

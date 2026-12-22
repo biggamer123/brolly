@@ -118,7 +118,7 @@ The price for 14:35 is the close of Kraken's public 14:30 to 14:35 candle, so an
 
 - **The dollar is ours.** `tUSD` is a test token with a faucet. The market contract takes any standard Stellar token with 7 decimals, so a real deployment would pass in USDC. We haven't done that.
 - **The wallet is a key in your browser's storage.** That's fine for test money and wrong for real money. There's no Varial (formerly Freighter) or passkey support yet.
-- **The demo pools are ours**, $500 each or less, so big trades move the price a lot. No outside liquidity.
+- **The demo pools are ours**, $500 each and $5,000 for the weekly cover markets, so a big trade moves the price. Pools also shrink when the real price moves a lot. Protect warns you when a pool is too thin to give a fair price. There's no outside liquidity.
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
 - **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
 - **Testnet entries expire.** Contract code there lasts about 7 days unless someone pays to renew it, which `scripts/extend.sh` does. An expired contract isn't lost: it can be restored, or `scripts/deploy.sh` puts up a new one and updates the app.
