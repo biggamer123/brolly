@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { look } from "../lib/assets.ts";
 
 export function Logo() {
@@ -49,7 +49,11 @@ export function Row({ label, children }: { label: string; children: ReactNode })
   );
 }
 
+/** What every main button says while it can't be pressed: why the app is busy. */
+export const BusyLabel = createContext("Sending to Stellar…");
+
 export function PrimaryButton({ busy, disabled, tone = "yes", onClick, children }: { busy?: boolean; disabled?: boolean; tone?: "yes" | "no"; onClick: () => void; children: ReactNode }) {
+  const busyLabel = useContext(BusyLabel);
   return (
     <button
       type="button"
@@ -57,7 +61,7 @@ export function PrimaryButton({ busy, disabled, tone = "yes", onClick, children 
       onClick={onClick}
       className={`font-display w-full rounded-full px-5 py-3 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${tone === "yes" ? "bg-yes text-[#06122b]" : "bg-no text-[#2b0608]"}`}
     >
-      {busy ? "Sending to Stellar…" : children}
+      {busy ? busyLabel : children}
     </button>
   );
 }

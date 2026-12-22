@@ -1,21 +1,23 @@
-import { useCallback, useState } from "react";
-import { Card, Logo } from "./components/bits.tsx";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { BusyLabel, Card, Logo } from "./components/bits.tsx";
 import { LaunchView } from "./components/LaunchView.tsx";
 import { ProtectView } from "./components/ProtectView.tsx";
 import { ReceiptsView } from "./components/ReceiptsView.tsx";
 import { TradeView } from "./components/TradeView.tsx";
+import { Intro, type Tab } from "./intro/Intro.tsx";
 import { contractUrl, deployment, txUrl } from "./lib/chain.ts";
 import { shortAddress, toDollars, usd } from "./lib/format.ts";
 import { useMarkets, useNow } from "./lib/useMarkets.ts";
 import { useWallet, type Wallet } from "./lib/useWallet.ts";
 
-const TABS = [
-  { id: "trade", label: "Markets" },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "markets", label: "Markets" },
   { id: "protect", label: "Protect" },
   { id: "launch", label: "Launch" },
   { id: "receipts", label: "Receipts" },
-] as const;
-type Tab = (typeof TABS)[number]["id"];
+];
+/** The tab named in the address, as in `#protect`. A link to one skips the intro. */
+const linkedTab = () => TABS.find(({ id }) => location.hash === `#${id}`)?.id;
 
 interface Notice {
   ok: boolean;
@@ -30,10 +32,27 @@ export function App() {
   const wallet = useWallet();
   const now = useNow();
   const { assets, rows, positions, problem, reload } = useMarkets(wallet.address);
-  const [tab, setTab] = useState<Tab>("trade");
+  const [tab, setTab] = useState<Tab>(linkedTab() ?? "markets");
+  const [intro, setIntro] = useState(() => !linkedTab());
+  const appTop = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+
+  const openTab = useCallback((id: Tab) => {
+    setTab(id);
+    history.replaceState(null, "", `#${id}`);
+    appTop.current?.scrollIntoView();
+  }, []);
+  const showIntro = () => {
+    setIntro(true);
+    history.replaceState(null, "", location.pathname + location.search);
+    scrollTo({ top: 0 });
+  };
+  // Asked for from inside the app, the intro appears above it. Start it from the top.
+  useLayoutEffect(() => {
+    if (intro) scrollTo({ top: 0 });
+  }, [intro]);
 
   const act: Act = useCallback(
     async (work) => {
@@ -55,94 +74,103 @@ export function App() {
   );
 
   const shared = { rows: rows ?? [], now, act, busy: busy || wallet.status !== "ready" };
+  const busyLabel = busy ? "Sending to Stellar…" : wallet.status === "failed" ? "No test money yet" : "Getting your test money…";
   return (
-    <>
-      <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-          <Logo />
-          <nav aria-label="Sections" className="scroll-thin order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
-            {TABS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-current={tab === id ? "page" : undefined}
-                onClick={() => setTab(id)}
-                className={`rounded-full px-3 py-1.5 font-medium sm:px-3.5 ${tab === id ? "bg-surface-2 text-foreground" : "text-muted hover:text-foreground"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          <WalletStatus wallet={wallet} />
-        </div>
-      </header>
+    <BusyLabel value={busyLabel}>
+      {intro && <Intro assets={assets} rows={rows} onOpen={openTab} />}
+      <div ref={appTop} className="min-h-screen">
+        <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+            <button type="button" onClick={showIntro} title="What is Closeline?">
+              <Logo />
+            </button>
+            <nav aria-label="Sections" className="scroll-thin order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+              {TABS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={tab === id ? "page" : undefined}
+                  onClick={() => openTab(id)}
+                  className={`rounded-full px-3 py-1.5 font-medium sm:px-3.5 ${tab === id ? "bg-surface-2 text-foreground" : "text-muted hover:text-foreground"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <WalletStatus wallet={wallet} />
+          </div>
+        </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {wallet.status === "failed" && (
-          <div role="alert" className="mb-5 rounded-2xl border border-no/50 bg-no/10 px-4 py-3 text-sm">
-            {wallet.problem}{" "}
-            <button type="button" className="underline" onClick={wallet.retry}>
-              Try again
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          {wallet.status === "failed" && (
+            <div role="alert" className="mb-5 rounded-2xl border border-no/50 bg-no/10 px-4 py-3 text-sm">
+              {wallet.problem}{" "}
+              <button type="button" className="underline" onClick={wallet.retry}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {tab === "markets" && (
+            <div className="mb-7 max-w-2xl">
+              <h1 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Will it close above the line?</h1>
+              <p className="mt-2 text-muted">Buy Yes or No. Each ticket pays $1 if you're right, and you can't lose more than you spend. Prices come from an on-chain oracle, and the contract settles itself.</p>
+            </div>
+          )}
+
+          {!rows ? (
+            <Card>
+              <p className="text-muted">{problem ? `Couldn't load the markets: ${problem} Trying again shortly.` : "Loading markets from Stellar…"}</p>
+            </Card>
+          ) : (
+            <>
+              {tab === "markets" && <TradeView {...shared} key={focus} assets={assets} positions={positions} balance={wallet.balance} focus={focus} />}
+              {tab === "protect" && <ProtectView {...shared} />}
+              {tab === "launch" && (
+                <LaunchView
+                  {...shared}
+                  assets={assets}
+                  onOpened={(id) => {
+                    setFocus(id);
+                    openTab("markets");
+                  }}
+                />
+              )}
+              {tab === "receipts" && <ReceiptsView {...shared} assets={assets} />}
+            </>
+          )}
+        </main>
+
+        {notice && (
+          <div
+            role="status"
+            className={`fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-lg items-start justify-between gap-4 rounded-2xl border bg-surface-2 px-4 py-3 text-sm shadow-xl shadow-black/40 ${notice.ok ? "border-up" : "border-no"}`}
+          >
+            <p>
+              {notice.text}{" "}
+              {notice.hash && (
+                <a className="underline" href={txUrl(notice.hash)} target="_blank" rel="noreferrer">
+                  See the transaction
+                </a>
+              )}
+            </p>
+            <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="text-muted hover:text-foreground">
+              ✕
             </button>
           </div>
         )}
 
-        {tab === "trade" && (
-          <div className="mb-7 max-w-2xl">
-            <h1 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Will it close above the line?</h1>
-            <p className="mt-2 text-muted">Buy Yes or No. Each ticket pays $1 if you're right, and you can't lose more than you spend. Prices come from an on-chain oracle, and the contract settles itself.</p>
-          </div>
-        )}
-
-        {!rows ? (
-          <Card>
-            <p className="text-muted">{problem ? `Couldn't load the markets: ${problem} Trying again shortly.` : "Loading markets from Stellar…"}</p>
-          </Card>
-        ) : (
-          <>
-            {tab === "trade" && <TradeView {...shared} key={focus} assets={assets} positions={positions} balance={wallet.balance} focus={focus} />}
-            {tab === "protect" && <ProtectView {...shared} />}
-            {tab === "launch" && (
-              <LaunchView
-                {...shared}
-                assets={assets}
-                onOpened={(id) => {
-                  setFocus(id);
-                  setTab("trade");
-                }}
-              />
-            )}
-            {tab === "receipts" && <ReceiptsView {...shared} assets={assets} />}
-          </>
-        )}
-      </main>
-
-      {notice && (
-        <div
-          role="status"
-          className={`fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-lg items-start justify-between gap-4 rounded-2xl border bg-surface-2 px-4 py-3 text-sm shadow-xl shadow-black/40 ${notice.ok ? "border-up" : "border-no"}`}
-        >
-          <p>
-            {notice.text}{" "}
-            {notice.hash && (
-              <a className="underline" href={txUrl(notice.hash)} target="_blank" rel="noreferrer">
-                See the transaction
-              </a>
-            )}
-          </p>
-          <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="text-muted hover:text-foreground">
-            ✕
-          </button>
-        </div>
-      )}
-
-      <footer className="mx-auto max-w-6xl px-4 pt-4 pb-10 text-sm text-muted sm:px-6">
-        Stellar testnet, test money only. Not audited.{" "}
-        <a className="underline" href={contractUrl(deployment.market)} target="_blank" rel="noreferrer">
-          Contract
-        </a>
-      </footer>
-    </>
+        <footer className="mx-auto max-w-6xl px-4 pt-4 pb-10 text-sm text-muted sm:px-6">
+          Stellar testnet, test money only. Not audited.{" "}
+          <button type="button" className="underline" onClick={showIntro}>
+            What is Closeline?
+          </button>{" "}
+          <a className="underline" href={contractUrl(deployment.market)} target="_blank" rel="noreferrer">
+            Contract
+          </a>
+        </footer>
+      </div>
+    </BusyLabel>
   );
 }
 

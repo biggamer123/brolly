@@ -85,7 +85,7 @@ function ReceiptCard({ markets, asset, act, busy }: { markets: MarketRow[]; asse
           </div>
           <button
             type="button"
-            disabled={busy || state === "working"}
+            disabled={state === "working" || (busy && waiting.length > 0)}
             onClick={waiting.length ? settle : check}
             className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-muted disabled:opacity-40"
           >

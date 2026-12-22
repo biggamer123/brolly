@@ -10,6 +10,10 @@
   --color-yes: #4d8dff;
   --color-no: #ff5c63;
   --color-up: #2fd08a;
+  /* The light half of the intro. */
+  --color-paper: #eef2fb;
+  --color-ink: #0c1317;
+  --color-ink-2: #465566;
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -35,6 +39,46 @@ button:not(:disabled),
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+
+/* The intro */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-shown {
+  opacity: 1;
+  transform: none;
+}
+.rise-in {
+  animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.bob {
+  rotate: var(--tilt, 0deg);
+  animation: bob 5.5s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw-line 2.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
