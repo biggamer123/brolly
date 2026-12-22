@@ -98,7 +98,7 @@ Anyone can call `settle`, and anyone can call `claim` for anyone. The money only
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
 - **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
 - **Testnet entries expire.** Contract code there lasts about 7 days unless someone pays to renew it, which `scripts/extend.sh` does. An expired contract isn't lost: it can be restored, or `scripts/deploy.sh` puts up a new one and updates the app.
-- **The bot has to be running** for new demo markets to appear. Without it you can still launch your own.
+- **The demo markets come from our bot**, which runs on a GitHub Actions schedule ([`bot.yml`](.github/workflows/bot.yml)). GitHub often starts scheduled jobs late, so a market can wait a while to settle. You don't have to: press "Settle now" in Receipts, or launch your own market.
 
 ## Tests
 
@@ -121,7 +121,7 @@ Needs Rust 1.100.1 with the `wasm32v1-none` target, and Stellar CLI 30.0.1.
 ./scripts/deploy.sh
 ```
 
-Then `npm run bot` opens and settles the demo markets.
+Then `npm run bot` opens and settles the demo markets. To run it from GitHub instead, see the top of [`bot.yml`](.github/workflows/bot.yml).
 
 ## What's in here
 
