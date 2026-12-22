@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { useRef, useState } from "react";
 import { txUrl } from "../lib/chain.ts";
 import { priceText, usd } from "../lib/format.ts";
+import { reducedMotion } from "../lib/scroll.ts";
 import { Reveal, ScrollWords } from "./kit.tsx";
 
 /** Cover we really bought on testnet on December 22, 2026: NO tickets on XLM at or above $0.105. */
@@ -25,7 +28,15 @@ const COMPARE = [
 ] as const;
 
 export function CoverStory({ onOpen }: { onOpen: () => void }) {
-  const [end, setEnd] = useState(0.1);
+  const [end, setEnd] = useState(() => (reducedMotion() ? 0.1 : 0.118));
+  const card = useRef<HTMLDivElement>(null);
+  const demo = useRef<gsap.core.Tween | null>(null);
+  // Drags itself down once, to show what it does. Stops for good when someone takes over.
+  useGSAP(() => {
+    if (reducedMotion()) return;
+    const at = { end: 0.118 };
+    demo.current = gsap.to(at, { end: 0.1, duration: 2.4, ease: "power2.inOut", onUpdate: () => setEnd(at.end), scrollTrigger: { trigger: card.current, start: "top 55%", once: true } });
+  });
   const [alone, withCover] = [holding(end), covered(end)];
   const paid = end < BOUGHT.level;
   return (
@@ -37,7 +48,7 @@ export function CoverStory({ onOpen }: { onOpen: () => void }) {
         </p>
       </Reveal>
       <Reveal className="mt-12">
-        <div className="grid gap-8 rounded-[28px] border border-line bg-surface p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
+        <div ref={card} className="grid gap-8 rounded-[28px] border border-line bg-surface p-6 md:p-10 lg:grid-cols-[1fr_1.15fr]">
           <div className="flex flex-col">
             <label htmlFor="cover-end" className="text-muted">
               Drag to where XLM ends on Friday
@@ -46,7 +57,10 @@ export function CoverStory({ onOpen }: { onOpen: () => void }) {
             <p className="mt-1 text-muted">
               {end >= BOUGHT.spot ? "Up" : "Down"} {Math.abs((end / BOUGHT.spot - 1) * 100).toFixed(0)}% from ${priceText(BOUGHT.spot)}
             </p>
-            <input id="cover-end" type="range" className="mt-4 h-8 w-full accent-yes" min={LOW} max={HIGH} step={0.001} value={end} aria-valuetext={`$${end.toFixed(3)}`} onChange={(e) => setEnd(Number(e.target.value))} />
+            <input id="cover-end" type="range" className="mt-4 h-8 w-full accent-yes" min={LOW} max={HIGH} step={0.001} value={end} aria-valuetext={`$${end.toFixed(3)}`} onPointerDown={() => demo.current?.kill()} onChange={(e) => {
+                demo.current?.kill();
+                setEnd(Number(e.target.value));
+              }} />
             <dl className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-surface-2 p-3 sm:p-4">
                 <dt className="text-sm text-muted">Just holding</dt>
@@ -57,7 +71,7 @@ export function CoverStory({ onOpen }: { onOpen: () => void }) {
                 <dd className="font-display mt-1 text-2xl font-semibold sm:text-3xl">{usd(withCover)}</dd>
               </div>
             </dl>
-            <p className="mt-5 text-lg" aria-live="polite">
+            <p className="mt-5 min-h-21 text-lg">
               {paid
                 ? `The cover paid ${usd(BOUGHT.pays)}. You're ${usd(withCover - alone)} better off than without it.`
                 : end < BOUGHT.spot

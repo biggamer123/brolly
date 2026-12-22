@@ -155,8 +155,8 @@ function Curve({ spot, level, move, yes }: { spot: number; level: number; move: 
   const reach = 2.6;
   const x = (z: number) => ((z + reach) / (2 * reach)) * width;
   const y = (z: number) => base - Math.exp((-z * z) / 2) * 98;
-  const at = useTween(Math.log(level / spot) / move + move / 2, 220);
-  const shown = useTween(yes * 100, 220);
+  const at = useTween(Math.log(level / spot) / move + move / 2, 0.22);
+  const shown = useTween(yes * 100, 0.22);
   const area = (from: number, to: number) => {
     const points = Array.from({ length: 61 }, (_, i) => from + ((to - from) * i) / 60);
     return `M${x(from)} ${base} ${points.map((z) => `L${x(z).toFixed(1)} ${y(z).toFixed(1)}`).join(" ")} L${x(to)} ${base} Z`;

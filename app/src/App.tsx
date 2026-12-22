@@ -7,6 +7,7 @@ import { TradeView } from "./components/TradeView.tsx";
 import { Intro, type Tab } from "./intro/Intro.tsx";
 import { contractUrl, deployment, txUrl } from "./lib/chain.ts";
 import { shortAddress, toDollars, usd } from "./lib/format.ts";
+import { scrollTo } from "./lib/scroll.ts";
 import { useMarkets, useNow } from "./lib/useMarkets.ts";
 import { useWallet, type Wallet } from "./lib/useWallet.ts";
 
@@ -42,7 +43,7 @@ export function App() {
   const openTab = useCallback((id: Tab) => {
     setTab(id);
     history.replaceState(null, "", `#${id}`);
-    appTop.current?.scrollIntoView();
+    if (appTop.current) scrollTo(appTop.current);
   }, []);
   // A link to a tab, followed while the page is already open.
   useEffect(() => {
@@ -56,11 +57,11 @@ export function App() {
   const showIntro = () => {
     setIntro(true);
     history.replaceState(null, "", location.pathname + location.search);
-    scrollTo({ top: 0 });
+    scrollTo(0);
   };
   // Asked for from inside the app, the intro appears above it. Start it from the top.
   useLayoutEffect(() => {
-    if (intro) scrollTo({ top: 0 });
+    if (intro) scrollTo(0);
   }, [intro]);
 
   const act: Act = useCallback(

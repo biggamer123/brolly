@@ -1,17 +1,27 @@
 // The cover page: what a ticket is, one to play with, who it's for, and why nobody has to run it.
 // Nothing here trades. Everything live comes from the same contract reads the app uses.
-import { memo, useMemo, type ReactNode } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { memo, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { AssetBadge } from "../components/bits.tsx";
 import { Outcome, contractUrl, deployment, txUrl, type Asset, type MarketRow } from "../lib/chain.ts";
 import { cents, priceText } from "../lib/format.ts";
+import { reducedMotion, scrollTo, smoothScrolling } from "../lib/scroll.ts";
+import SplitText from "../vendor/react-bits/SplitText.tsx";
+import SpotlightCard from "../vendor/react-bits/SpotlightCard.tsx";
 import { CoverStory } from "./CoverStory.tsx";
 import { Playground } from "./Playground.tsx";
-import { Reveal, ScrollWords, reducedMotion } from "./kit.tsx";
+import { TicketStory } from "./TicketStory.tsx";
+import { Reveal, ScrollWords } from "./kit.tsx";
 
 export type Tab = "markets" | "protect" | "launch" | "receipts";
 const REPO = "https://github.com/biggamer123/closeline-stellar";
 
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+const go = (id: string) => {
+  const section = document.getElementById(id);
+  if (section) scrollTo(section, true);
+};
 
 interface Props {
   assets: Map<string, Asset>;
@@ -20,17 +30,25 @@ interface Props {
 }
 
 export const Intro = memo(function Intro({ assets, rows, onOpen }: Props) {
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(smoothScrolling, []);
+  // The scroll scenes measure the page once. Live prices make it taller, so measure again.
+  useEffect(() => {
+    const watcher = new ResizeObserver(() => ScrollTrigger.refresh());
+    if (page.current) watcher.observe(page.current);
+    return () => watcher.disconnect();
+  }, []);
   return (
-    <div className="bg-paper text-ink">
+    <div ref={page} className="bg-paper text-ink">
       <Hero rows={rows} onOpen={onOpen} />
 
-      <Section id="how">
+      <section id="how" className="mx-auto max-w-6xl px-4 pt-16 pb-6 sm:px-6 md:pt-22">
         <ScrollWords text="A ticket is a yes-or-no question about a price." />
         <Reveal>
-          <p className="mx-auto mt-5 max-w-2xl text-center text-lg text-ink-2">“Will XLM be at or above $0.11 on Friday evening?” Buy Yes if you think so, No if you don't. Whoever is right gets $1 a ticket.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-center text-lg text-ink-2">“Will XLM be at or above $0.11 on Friday evening?” Buy Yes if you think so, No if you don't. Whoever is right gets $1 a ticket. Keep scrolling to follow one.</p>
         </Reveal>
-        <Steps />
-      </Section>
+      </section>
+      <TicketStory />
 
       <Section id="try">
         <ScrollWords text="Try one. Drag the price, watch the chance." />
@@ -87,13 +105,25 @@ function Hero({ rows, onOpen }: { rows: MarketRow[] | null; onOpen: (tab: Tab) =
   const open = (rows ?? []).filter((m) => m.asset === "XLM" && m.outcome === Outcome.Open && m.spot != null && m.tradingEnds > now);
   // The most even XLM market makes the clearest example.
   const [ticket] = open.toSorted((a, b) => Math.abs(a.chance - 0.5) - Math.abs(b.chance - 0.5));
+  const hero = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      if (reducedMotion()) return;
+      gsap.from(".hero-chip", { scale: 0, duration: 0.7, ease: "back.out(1.8)", stagger: 0.18, delay: 1.1 });
+      // As the page scrolls away, the layers part at different speeds.
+      const leaving = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: hero.current, start: "top top", end: "bottom top", scrub: true } });
+      leaving.to(".hero-art", { yPercent: 22 }, 0).to(".hero-text", { y: 130, opacity: 0.15 }, 0);
+      gsap.utils.toArray<HTMLElement>(".hero-chip").forEach((chip, i) => leaving.to(chip, { y: [-190, -330, 60][i] }, 0));
+    },
+    { scope: hero },
+  );
   return (
-    <header className="px-2 pt-2 sm:px-4 sm:pt-4">
+    <header ref={hero} className="px-2 pt-2 sm:px-4 sm:pt-4">
       <div className="relative isolate overflow-hidden rounded-[28px] bg-background text-foreground md:rounded-[44px]">
         <HeroArt />
-        <Chip className="top-[24%] left-[6%] bg-yes [--tilt:-6deg]">{ticket ? `XLM at $${priceText(ticket.level)}: Yes ${cents(ticket.chance)}` : "Yes 63¢"}</Chip>
-        <Chip className="top-[65%] right-[7%] bg-no [--tilt:5deg] [animation-delay:-1.8s]">{ticket ? `No ${cents(1 - ticket.chance)}` : "No 37¢"}</Chip>
-        <Chip className="bottom-[13%] left-[11%] bg-up [--tilt:3deg] [animation-delay:-3.4s]">Right? $1 a ticket</Chip>
+        <Chip place="top-[24%] left-[6%]" className="bg-yes [--tilt:-6deg]">{ticket ? `XLM at $${priceText(ticket.level)}: Yes ${cents(ticket.chance)}` : "Yes 63¢"}</Chip>
+        <Chip place="top-[65%] right-[7%]" className="bg-no [--tilt:5deg] [animation-delay:-1.8s]">{ticket ? `No ${cents(1 - ticket.chance)}` : "No 37¢"}</Chip>
+        <Chip place="bottom-[13%] left-[11%]" className="bg-up [--tilt:3deg] [animation-delay:-3.4s]">Right? $1 a ticket</Chip>
 
         <nav aria-label="About Closeline" className="flex items-center justify-between gap-4 px-5 pt-5 md:px-9 md:pt-7">
           <span className="flex items-center gap-2">
@@ -118,15 +148,15 @@ function Hero({ rows, onOpen }: { rows: MarketRow[] | null; onOpen: (tab: Tab) =
           </div>
         </nav>
 
-        <div className="flex min-h-[min(80svh,780px)] flex-col items-center justify-center px-5 pt-10 pb-16 text-center">
+        <div className="hero-text flex min-h-[min(80svh,780px)] flex-col items-center justify-center px-5 pt-10 pb-16 text-center">
           <p className="rise-in flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-background/60 py-1 pr-4 pl-1.5 text-sm">
             <AssetBadge symbol="XLM" size={26} />
             {ticket?.spot ? `XLM is $${priceText(ticket.spot)} on Stellar's oracle` : "Price tickets on Stellar"}
           </p>
-          <h1 className="font-display mt-6 text-[2.6rem] leading-[1.04] font-semibold text-balance sm:text-6xl lg:text-7xl">
-            <span className="rise-in block [animation-delay:0.1s]">Pick a price.</span>
-            <span className="rise-in block [animation-delay:0.22s]">See the chance.</span>
-            <span className="rise-in block text-[#93baff] [animation-delay:0.34s]">Never lose more than you pay.</span>
+          <h1 className="font-display mt-6 text-[2.4rem] leading-[1.06] font-semibold text-balance sm:text-6xl lg:text-7xl">
+            <HeroLine text="Pick a price." />
+            <HeroLine text="See the chance." wait={0.25} />
+            <HeroLine text="Never lose more than you pay." wait={0.5} className="text-[#93baff]" />
           </h1>
           <p className="rise-in mt-6 max-w-2xl text-lg text-foreground/85 [animation-delay:0.46s] md:text-xl">
             Yes-or-no tickets on XLM, Bitcoin, gold and more. Use them to cover what you hold or to back a hunch. Each pays $1 if you're right, and the contract settles it by itself.
@@ -156,10 +186,19 @@ function Hero({ rows, onOpen }: { rows: MarketRow[] | null; onOpen: (tab: Tab) =
   );
 }
 
-function Chip({ className, children }: { className: string; children: ReactNode }) {
+/** One line of the headline, its letters rising into place (React Bits, on GSAP). */
+function HeroLine({ text, wait = 0, className = "" }: { text: string; wait?: number; className?: string }) {
   return (
-    <div aria-hidden="true" className={`bob font-display absolute hidden rounded-2xl px-5 py-3 text-lg font-semibold text-ink shadow-2xl shadow-black/50 xl:block ${className}`}>
-      {children}
+    <span className="block">
+      <SplitText tag="span" text={text} trigger="load" splitType="words, chars" delay={22} duration={0.9} from={{ opacity: 0, y: 48, rotate: 5 }} to={{ opacity: 1, y: 0, rotate: 0, delay: wait }} className={`-mb-[0.14em] pb-[0.14em] align-top ${className}`} />
+    </span>
+  );
+}
+
+function Chip({ place, className, children }: { place: string; className: string; children: ReactNode }) {
+  return (
+    <div aria-hidden="true" className={`hero-chip absolute hidden xl:block ${place}`}>
+      <div className={`bob font-display rounded-2xl px-5 py-3 text-lg font-semibold text-ink shadow-2xl shadow-black/50 ${className}`}>{children}</div>
     </div>
   );
 }
@@ -179,7 +218,7 @@ function HeroArt() {
   const [main, second, third] = useMemo(() => [walk(7, 5.2), walk(21, 2.2), walk(3, 6.5)], []);
   const level = 420;
   return (
-    <svg aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+    <svg aria-hidden="true" className="hero-art absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="hero-above" x2="0" y2="1">
           <stop stopColor="var(--color-yes)" stopOpacity="0.28" />
@@ -206,53 +245,10 @@ function HeroArt() {
   );
 }
 
-// ---- what a ticket is
-
-function Steps() {
-  return (
-    <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Step n={1} title="Pick a price and a deadline" color="bg-[#cbdcff]" note="XLM, Friday at 6 PM">
-        <div className="flex flex-wrap gap-1.5">
-          {["0.105", "0.110", "0.115"].map((p, i) => (
-            <span key={p} className={`rounded-xl px-3 py-2 ${i === 1 ? "bg-ink text-white" : "bg-white/80"}`}>
-              ${p}
-            </span>
-          ))}
-        </div>
-      </Step>
-      <Step n={2} title="Buy Yes or No. The price is the chance." color="bg-[#ded6ff]" note="63¢ means about a 63% chance">
-        <div className="font-display flex gap-2 text-center text-lg font-semibold">
-          <span className="flex-1 rounded-full bg-yes py-2.5">Yes 63¢</span>
-          <span className="flex-1 rounded-full bg-white/80 py-2.5">No 37¢</span>
-        </div>
-      </Step>
-      <Step n={3} title="Right? Every ticket pays $1." color="bg-[#bdeed6]" note="$10 of Yes at 63¢, after the 2% fee">
-        <span className="font-display block rounded-2xl bg-white/80 px-4 py-3 text-3xl font-semibold text-[#0c6b41]">$15.56</span>
-      </Step>
-      <Step n={4} title="Changed your mind? Sell it back." color="bg-[#ffe3a3]" note="Any time before trading ends">
-        <span className="font-display inline-block rounded-full bg-ink px-5 py-2.5 text-lg font-semibold text-white">Sell for $9.40</span>
-      </Step>
-    </ol>
-  );
-}
-
-function Step({ n, title, color, note, children }: { n: number; title: string; color: string; note: string; children: ReactNode }) {
-  return (
-    <li>
-      <Reveal delay={(n - 1) * 90} className="h-full">
-        <div className={`flex h-full flex-col rounded-[28px] p-6 sm:min-h-64 lg:min-h-80 ${color}`}>
-          <h3 className="font-display text-2xl leading-tight font-semibold">
-            {n}. {title}
-          </h3>
-          <div className="mt-auto pt-6 sm:pt-8">{children}</div>
-          <p className="mt-3 text-sm text-ink/80">{note}</p>
-        </div>
-      </Reveal>
-    </li>
-  );
-}
-
 // ---- why nobody has to run it
+
+/** Our card colours, for the React Bits card that lights up under the pointer. */
+const CARD = { "--spotlight-card-surface": "var(--color-surface)", "--spotlight-card-border": "var(--color-line)", "--spotlight-card-shadow": "none", borderRadius: 28 } as CSSProperties;
 
 const JOBS = [
   ["Set the opening price", "The person who opens the market picks it.", "The contract works it out from the oracle's price, the level and the time left."],
@@ -272,7 +268,7 @@ function NoOperator({ onOpen }: { onOpen: (tab: Tab) => void }) {
         {JOBS.map(([job, usual, ours], i) => (
           <li key={job}>
             <Reveal delay={(i % 2) * 90} className="h-full">
-              <div className="h-full rounded-[28px] border border-line bg-surface p-6 md:p-8">
+              <SpotlightCard spotlightColor="#4d8dff" intensity={0.22} spotlightSize={320} className="h-full" style={CARD}>
                 <h3 className="font-display text-2xl font-semibold">{job}</h3>
                 <p className="mt-3 text-muted">
                   <span className="font-medium">Usually:</span> {usual}
@@ -280,7 +276,7 @@ function NoOperator({ onOpen }: { onOpen: (tab: Tab) => void }) {
                 <p className="mt-2">
                   <span className="font-medium text-[#93baff]">Here:</span> {ours}
                 </p>
-              </div>
+              </SpotlightCard>
             </Reveal>
           </li>
         ))}
@@ -328,11 +324,11 @@ function NoOperator({ onOpen }: { onOpen: (tab: Tab) => void }) {
 function Proof({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <Reveal className="h-full">
-      <div className="flex h-full flex-col rounded-[28px] border border-line bg-surface p-6">
+      <SpotlightCard spotlightColor="#2fd08a" intensity={0.16} spotlightSize={280} className="flex h-full flex-col" style={{ ...CARD, padding: "1.5rem" }}>
         <div className="flex min-h-24 flex-col justify-center">{children}</div>
         <h3 className="font-display mt-5 text-xl font-semibold">{title}</h3>
         <p className="mt-2 text-muted">{text}</p>
-      </div>
+      </SpotlightCard>
     </Reveal>
   );
 }

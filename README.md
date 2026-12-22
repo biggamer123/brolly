@@ -28,7 +28,7 @@ npm install && npm run demo
 
 ## Two-minute tour
 
-The first page explains the idea: what a ticket is, one to play with at live prices, and what cover would do for $500 of XLM. Then the app has four tabs, which you can also link to directly ([`#protect`](https://biggamer123.github.io/closeline-stellar/#protect), for example):
+The first page explains the idea. Scroll to follow one ticket from start to finish, try one at live prices, and see what cover would do for $500 of XLM. Then the app has four tabs, which you can also link to directly ([`#protect`](https://biggamer123.github.io/closeline-stellar/#protect), for example):
 
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
 2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.
@@ -145,4 +145,8 @@ Closeline is an idea we've built before, on other chains: [Solana](https://githu
 
 **New for Stellar:** everything else in this repo. The contracts are new Rust, including the fixed-point maths. The design changed too: the contract now prices openings, re-pegs its own pools and settles from Reflector, which replaces the price server and signing key the Gno.land version relied on.
 
-Built with help from Claude Code. MIT licensed.
+Built with help from Claude Code.
+
+## Licence
+
+MIT, except the two animated components in [`app/src/vendor/react-bits`](app/src/vendor/react-bits). They come from [React Bits](https://reactbits.dev) under its own [licence](app/src/vendor/react-bits/LICENSE.md): free to use in an app, but not to resell as components. The first page also uses [Lenis](https://github.com/darkroomengineering/lenis) (MIT) and [GSAP](https://gsap.com), which is free under its [standard licence](https://gsap.com/standard-license). The contracts and the bot use none of these.
