@@ -114,7 +114,7 @@ The price for 14:35 is the close of Kraken's public 14:30 to 14:35 candle, so an
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
 - **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
 - **Testnet entries expire.** Contract code there lasts about 7 days unless someone pays to renew it, which `scripts/extend.sh` does. An expired contract isn't lost: it can be restored, or `scripts/deploy.sh` puts up a new one and updates the app.
-- **The demo markets and stock prices come from our bot**, one small program on one machine. While it's down, no new demo markets appear and stock markets stop. You can still settle a market yourself ("Settle now" in Receipts) or launch your own.
+- **The demo markets and stock prices come from our bot**, one small program that runs on Railway. While it's down, no new demo markets appear and stock markets stop. You can still settle a market yourself ("Settle now" in Receipts) or launch your own.
 
 ## Tests
 
@@ -138,7 +138,7 @@ Needs Rust 1.100.1 with the `wasm32v1-none` target, and Stellar CLI 30.0.1.
 ./scripts/deploy.sh && ./scripts/deploy-stocks.sh
 ```
 
-Then `npm run bot` opens and settles the demo markets and posts the stock prices. Keep it running.
+Then `npm run bot` opens and settles the demo markets and posts the stock prices. Keep it running: the [`Dockerfile`](Dockerfile) packs it for any host that runs containers.
 
 ## What's in here
 

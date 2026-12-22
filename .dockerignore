@@ -1,0 +1,7 @@
+keys
+.env
+.git
+node_modules
+**/node_modules
+target
+**/dist
