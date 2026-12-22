@@ -58,8 +58,8 @@ export function ProtectView({ rows, now, act, busy }: { rows: MarketRow[]; now: 
 
   const buy = () =>
     act(async (wallet) => {
-      const spend = (price! * 101n) / 100n;
-      const bought = await wallet.run((a) => a.buy(market.id, Side.No, spend, (cover! * 98n) / 100n));
+      // Spend exactly the cost shown. If the price has moved, cover may come out up to 2% smaller.
+      const bought = await wallet.run((a) => a.buy(market.id, Side.No, price!, (cover! * 98n) / 100n));
       return { text: `You're covered: ${usd(toDollars(bought.value))} if ${market.asset} ends below ${priceText(market.level)}.`, hash: bought.hash };
     });
 

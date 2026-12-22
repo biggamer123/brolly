@@ -4,17 +4,19 @@
 
 The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result.
 
+**Try it: [biggamer123.github.io/closeline-stellar](https://biggamer123.github.io/closeline-stellar/)**
+
 > Stellar **testnet** only, with test money. Not audited.
 
 ## How to run
 
-You need Node 22.12 or newer. Nothing else: no wallet extension, no keys, no `.env`. From this folder:
+Open the [live app](https://biggamer123.github.io/closeline-stellar/), or run it yourself. You need Node 22.12 or newer. Nothing else: no wallet extension, no keys, no `.env`.
 
 ```bash
-npm start
+git clone https://github.com/biggamer123/closeline-stellar && cd closeline-stellar && npm start
 ```
 
-Open http://localhost:5173. The app makes a throwaway testnet wallet in your browser, funds it from Stellar's faucet and gives it $100 of test dollars. That takes about 10 seconds.
+Then open http://localhost:5173. Either way, the app makes a throwaway testnet wallet in your browser, funds it from Stellar's faucet and gives it $100 of test dollars. That takes about 10 seconds.
 
 Prefer a terminal? This makes a new wallet and does one real buy and sell on testnet, printing the transaction links:
 
@@ -27,7 +29,7 @@ npm install && npm run demo
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
 2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.
 3. **Launch.** Open your own market. You choose the asset, level and deadline. The contract chooses the price.
-4. **Receipts.** See the exact oracle prices each result came from. **Check** redoes the settlement in your browser and compares every price with Reflector's own history.
+4. **Receipts.** See the exact oracle prices each result came from. **Check** redoes the settlement in your browser and compares every price with Reflector's own history. Reflector keeps about 21 hours, so for older results it can only redo the maths, and says so.
 
 ## Who it's for
 

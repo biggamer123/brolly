@@ -2,6 +2,8 @@
 
 **Start the demo:** `npm start`, then open http://localhost:5173. Needs Node 22.12+, and nothing else. It talks to contracts already on Stellar testnet (`deployments/testnet.json`).
 
+**Live app:** https://biggamer123.github.io/closeline-stellar/ (`.github/workflows/pages.yml` publishes it from `main`).
+
 **Check it works without a browser:** `npm install && npm run demo` makes a wallet and does a real buy and sell on testnet.
 
 **Tests:** `npm run test:js` (Node only), `cargo test` (contracts), `npm run lint` (types, rustfmt, clippy).

@@ -11,7 +11,7 @@ const VERDICT = { [Outcome.Open]: "Open", [Outcome.Yes]: "Yes", [Outcome.No]: "N
 
 interface Check {
   name: string;
-  ok: boolean;
+  ok: boolean | null; // null: it could not be checked
   detail: string;
 }
 
@@ -72,7 +72,8 @@ function ReceiptCard({ markets, asset, act, busy }: { markets: MarketRow[]; asse
       return { text: `Market #${waiting[0].id} settled: ${VERDICT[done.value]}.`, hash: done.hash };
     });
 
-  const passed = checks?.every((c) => c.ok);
+  const failed = checks?.some((c) => c.ok === false);
+  const skipped = checks?.some((c) => c.ok === null);
   return (
     <li>
       <Card>
@@ -103,11 +104,13 @@ function ReceiptCard({ markets, asset, act, busy }: { markets: MarketRow[]; asse
         {state !== "idle" && state !== "working" && <p className="mt-3 text-sm text-no">{state}</p>}
         {fixing && checks && (
           <div className="mt-4 border-t border-line pt-4 text-sm">
-            <p className={`mb-2 font-medium ${passed ? "text-up" : "text-no"}`}>{passed ? "Everything matches." : "Something doesn't match."}</p>
+            <p className={`mb-2 font-medium ${failed ? "text-no" : "text-up"}`}>
+              {failed ? "Something doesn't match." : skipped ? "The maths matches. The prices are too old to compare." : "Everything matches."}
+            </p>
             <ul className="space-y-1">
               {checks.map((c) => (
                 <li key={c.name}>
-                  <span className={c.ok ? "text-up" : "text-no"}>{c.ok ? "✓" : "✗"}</span> {c.name} <span className="text-muted">{c.detail}</span>
+                  <span className={c.ok ? "text-up" : c.ok === null ? "text-muted" : "text-no"}>{c.ok ? "✓" : c.ok === null ? "–" : "✗"}</span> {c.name} <span className="text-muted">{c.detail}</span>
                 </li>
               ))}
             </ul>
@@ -151,14 +154,17 @@ async function verify(fixing: Fixing, markets: MarketRow[], asset: Asset): Promi
   const checks: Check[] = [
     { name: "The average is right", ok: mean === fixing.average, detail: `${text(mean)} from ${used.length} prices` },
     {
-      name: "Each result follows from it",
+      name: markets.length > 1 ? "Each result follows from it:" : "The result follows from it:",
       ok: markets.every((m) => m.outcome === Outcome.Open || m.outcome === (mean >= m.levelRaw ? Outcome.Yes : Outcome.No)),
-      detail: "at or above the level is Yes",
+      detail: markets
+        .toSorted((a, b) => a.level - b.level)
+        .map((m) => (mean >= m.levelRaw ? `at or above ${priceText(m.level)}, so Yes` : `below ${priceText(m.level)}, so No`))
+        .join("; "),
     },
   ];
   const history = await pricesBetween(asset, start, end);
   if (!history.size) {
-    checks.push({ name: "Reflector's history", ok: true, detail: "no longer available (it's kept for about 21 hours), so the prices can't be compared now" });
+    checks.push({ name: "Not compared with Reflector's history.", ok: null, detail: "Reflector only keeps about 21 hours of it, and this window is older." });
     return checks;
   }
   const expected = completeWindow(history, start, end, asset.resolution);
