@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useId, type ReactNode } from "react";
 import { look } from "../lib/assets.ts";
 
 export function Logo() {
@@ -66,7 +66,8 @@ export function PrimaryButton({ busy, disabled, tone = "yes", onClick, children 
   );
 }
 
-export function AmountInput({ id, label, value, onChange, prefix = "$" }: { id: string; label: string; value: string; onChange: (v: string) => void; prefix?: string }) {
+export function AmountInput({ label, value, onChange, prefix = "$" }: { label: string; value: string; onChange: (v: string) => void; prefix?: string }) {
+  const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm text-muted">

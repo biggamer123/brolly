@@ -28,7 +28,7 @@ npm install && npm run demo
 
 ## Two-minute tour
 
-The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to follow one ticket from start to finish, try one at live prices, and see what cover would do for $500 of XLM. Then the app has four tabs, which you can also link to directly ([`#protect`](https://biggamer123.github.io/closeline-stellar/#protect), for example):
+The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to spin a ticket through Yes, No, selling and cover, follow one from start to finish, try one at live prices, and see what cover would do for $500 of XLM. The last screen flies you through a letter into the app. It has four tabs, each with its own link, such as [`#protect`](https://biggamer123.github.io/closeline-stellar/#protect):
 
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
 2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.

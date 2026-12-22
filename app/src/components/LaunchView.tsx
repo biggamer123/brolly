@@ -68,8 +68,8 @@ export function LaunchView({ assets, rows, now, act, busy, onOpened }: { assets:
           ))}
         </div>
         <div className="mt-5 grid max-w-lg gap-4 sm:grid-cols-2">
-          <AmountInput id="level" label={spot ? `Will it end at or above (now ${priceText(spot)})` : "Will it end at or above"} value={levelText} onChange={setLevelText} />
-          <AmountInput id="seed" label="Your starting pool" value={seedText} onChange={setSeedText} />
+          <AmountInput label={spot ? `Will it end at or above (now ${priceText(spot)})` : "Will it end at or above"} value={levelText} onChange={setLevelText} />
+          <AmountInput label="Your starting pool" value={seedText} onChange={setSeedText} />
         </div>
         <h2 className="mt-5 mb-2 text-sm text-muted">Ends in</h2>
         <div className="flex flex-wrap gap-2">

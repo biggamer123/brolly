@@ -77,7 +77,7 @@ export function ProtectView({ rows, now, act, busy }: { rows: MarketRow[]; now: 
           ))}
         </div>
         <div className="mt-4 max-w-xs">
-          <AmountInput id="holding" label="Worth" value={holding} onChange={setHolding} />
+          <AmountInput label="Worth" value={holding} onChange={setHolding} />
         </div>
         <h2 className="mt-6 mb-2 text-sm text-muted">Cover me if it ends below</h2>
         <ul className="grid gap-2 sm:grid-cols-2">

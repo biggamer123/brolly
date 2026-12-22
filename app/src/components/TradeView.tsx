@@ -185,7 +185,7 @@ function Ticket({ market, asset, side, setSide, balance, act, busy }: { market: 
           No {cents(1 - market.chance)}
         </button>
       </div>
-      <AmountInput id="amount" label="Spend" value={text} onChange={setText} />
+      <AmountInput label="Spend" value={text} onChange={setText} />
       <div className="mt-2 flex gap-2">
         {["1", "5", "10", "25"].map((v) => (
           <Chip key={v} on={text === v} onClick={() => setText(v)}>

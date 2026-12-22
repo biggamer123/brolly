@@ -3,9 +3,10 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { txUrl, type Asset, type MarketRow } from "../lib/chain.ts";
-import { scrollTo, smoothScrolling } from "../lib/scroll.ts";
+import { reducedMotion, scrollTo, smoothScrolling } from "../lib/scroll.ts";
 import SpotlightCard from "../vendor/react-bits/SpotlightCard.tsx";
 import { CoverStory } from "./CoverStory.tsx";
+import { FlavourSpin } from "./FlavourSpin.tsx";
 import { Hero } from "./Hero.tsx";
 import { Playground } from "./Playground.tsx";
 import { TicketStory } from "./TicketStory.tsx";
@@ -36,6 +37,8 @@ export const Intro = memo(function Intro({ assets, rows, onOpen }: Props) {
   return (
     <div ref={page}>
       <Hero assets={assets} rows={rows} onOpen={() => onOpen("markets")} onExplain={() => go("how")} />
+
+      <FlavourSpin rows={rows} />
 
       <section id="how" className="mx-auto max-w-6xl px-4 pt-16 pb-6 sm:px-6 md:pt-22">
         <ScrollWords text="A ticket is a yes-or-no question about a price." />
@@ -68,17 +71,20 @@ export const Intro = memo(function Intro({ assets, rows, onOpen }: Props) {
       <Section id="faq">
         <Questions />
       </Section>
-      <Section>
-        <Reveal>
-          <div className="rounded-[36px] bg-[linear-gradient(120deg,#1c3f80,#131c22_60%,#43202b)] px-6 py-16 text-center md:py-24">
-            <h2 className="font-display text-4xl font-semibold text-balance md:text-6xl">Start with $100 of test money.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-foreground/80">There's no sign-up and no wallet to install. Buy a ticket, sell it back, or watch a market settle itself.</p>
-            <button type="button" onClick={() => onOpen("markets")} className="font-display mt-8 rounded-full bg-white px-8 py-4 text-lg font-semibold text-ink hover:bg-paper">
-              Open the app
-            </button>
-          </div>
-        </Reveal>
-      </Section>
+      {/* The letter portal follows, unless the visitor prefers less motion. */}
+      {reducedMotion() && (
+        <Section>
+          <Reveal>
+            <div className="rounded-[36px] bg-[linear-gradient(120deg,#1c3f80,#131c22_60%,#43202b)] px-6 py-16 text-center md:py-24">
+              <h2 className="font-display text-4xl font-semibold text-balance md:text-6xl">Start with $100 of test money.</h2>
+              <p className="mx-auto mt-4 max-w-xl text-lg text-foreground/80">There's no sign-up and no wallet to install. Buy a ticket, sell it back, or watch a market settle itself.</p>
+              <button type="button" onClick={() => onOpen("markets")} className="font-display mt-8 rounded-full bg-white px-8 py-4 text-lg font-semibold text-ink hover:bg-paper">
+                Open the app
+              </button>
+            </div>
+          </Reveal>
+        </Section>
+      )}
     </div>
   );
 });

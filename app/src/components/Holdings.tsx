@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useId } from "react";
 import { Outcome, Side, quoteSell, type MarketRow, type Position } from "../lib/chain.ts";
 import { countdown, priceText, toDollars, usd, when } from "../lib/format.ts";
 import { AssetBadge } from "./bits.tsx";
@@ -13,6 +13,7 @@ interface Holding {
 
 /** What this wallet holds, with a way to sell before the window or collect after it. */
 export function Holdings({ rows, positions, now, act, busy }: { rows: MarketRow[]; positions: Map<number, Position>; now: number; act: Act; busy: boolean }) {
+  const title = useId();
   const holdings: Holding[] = rows.flatMap((market) => {
     const position = positions.get(market.id);
     if (!position || isOldNews(market, position, now)) return [];
@@ -23,8 +24,8 @@ export function Holdings({ rows, positions, now, act, busy }: { rows: MarketRow[
   });
   if (!holdings.length) return null;
   return (
-    <section aria-labelledby="holdings" className="mb-7">
-      <h2 id="holdings" className="font-display mb-3 text-xl font-semibold">
+    <section aria-labelledby={title} className="mb-7">
+      <h2 id={title} className="font-display mb-3 text-xl font-semibold">
         Your tickets
       </h2>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
