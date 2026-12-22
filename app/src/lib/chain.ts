@@ -225,11 +225,16 @@ export async function recentPrices(asset: Asset): Promise<OraclePrice[]> {
 }
 
 /** Every price the oracle still has in `(start, end]`. */
-export async function pricesBetween(asset: Asset, start: number, end: number): Promise<Map<number, bigint>> {
-  const oracle = await oracleFor(asset);
-  const out = new Map<number, bigint>();
+export function pricesBetween(asset: Asset, start: number, end: number): Promise<Map<number, bigint>> {
   const times: number[] = [];
   for (let t = start + asset.resolution; t <= end; t += asset.resolution) times.push(t);
+  return pricesAt(asset, times);
+}
+
+/** The prices the oracle still has for these times. */
+export async function pricesAt(asset: Asset, times: number[]): Promise<Map<number, bigint>> {
+  const oracle = await oracleFor(asset);
+  const out = new Map<number, bigint>();
   await inGroups(times, 3, async (t) => {
     const p = await retry(async () => (await oracle.price({ asset: oracleId(asset), timestamp: BigInt(t) })).result);
     if (p) out.set(t, p.price);

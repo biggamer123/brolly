@@ -81,12 +81,12 @@ export function TicketStory() {
               const on = still || i === step;
               return (
                 // On a phone the steps share one spot and take turns. On a wide screen they're a list.
-                <li key={title} className={`transition-opacity duration-300 lg:border-t lg:border-ink/15 lg:py-4 lg:opacity-100 ${still ? "" : "max-lg:[grid-area:1/1]"} ${on ? "" : "max-lg:pointer-events-none max-lg:opacity-0"}`}>
-                  <button type="button" onClick={() => goTo(i)} aria-current={on && !still ? "step" : undefined} className={`font-display block text-left text-2xl leading-tight font-semibold transition-colors ${on ? "" : "text-ink-2 hover:text-ink"}`}>
+                <li key={title} className={`transition-opacity duration-300 lg:border-t lg:border-line lg:py-4 lg:opacity-100 ${still ? "" : "max-lg:[grid-area:1/1]"} ${on ? "" : "max-lg:pointer-events-none max-lg:opacity-0"}`}>
+                  <button type="button" onClick={() => goTo(i)} aria-current={on && !still ? "step" : undefined} className={`font-display block text-left text-2xl leading-tight font-semibold transition-colors ${on ? "" : "text-muted hover:text-foreground"}`}>
                     {i + 1}. {title}
                   </button>
                   <div className={`grid transition-[grid-template-rows,opacity] duration-300 max-lg:grid-rows-[1fr] ${on ? "grid-rows-[1fr]" : "grid-rows-[0fr] lg:opacity-0"}`}>
-                    <p className="overflow-hidden text-lg text-ink-2">
+                    <p className="overflow-hidden text-lg text-muted">
                       <span className="block min-h-24 pt-2 lg:min-h-0">{text}</span>
                     </p>
                   </div>
@@ -114,7 +114,7 @@ function Scene({ progress, step, still }: { progress: number; step: number; stil
   const shown = bought && progress > STEPS[2].from ? chance : 0.63;
 
   return (
-    <div aria-hidden="true" className={`relative flex min-h-0 flex-col overflow-hidden rounded-[28px] bg-background p-5 text-foreground md:rounded-[36px] md:p-8 ${still ? "h-[480px]" : "h-full"}`}>
+    <div aria-hidden="true" className={`relative flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-5 md:rounded-[36px] md:p-8 ${still ? "h-[480px]" : "h-full"}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-muted">{paid ? "Result" : closing ? "Trading has stopped" : "Chance of Yes"}</p>

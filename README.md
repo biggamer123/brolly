@@ -1,6 +1,6 @@
 # Closeline on Stellar
 
-[![Closeline: Pick a price. See the chance. Never lose more than you pay.](app/public/cover.jpg)](https://biggamer123.github.io/closeline-stellar/)
+[![Closeline: Will XLM close above your line? A price chart with 84 possible futures, split by a line.](app/public/cover.jpg)](https://biggamer123.github.io/closeline-stellar/)
 
 **Cover for what you hold, priced as a simple question.** "Will XLM end Friday at or above $0.105?" A YES ticket pays $1 if it does, a NO ticket pays $1 if it doesn't. You can't lose more than you pay, there's no margin, and nobody can liquidate you.
 
@@ -28,7 +28,7 @@ npm install && npm run demo
 
 ## Two-minute tour
 
-The first page explains the idea. Scroll to follow one ticket from start to finish, try one at live prices, and see what cover would do for $500 of XLM. Then the app has four tabs, which you can also link to directly ([`#protect`](https://biggamer123.github.io/closeline-stellar/#protect), for example):
+The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to follow one ticket from start to finish, try one at live prices, and see what cover would do for $500 of XLM. Then the app has four tabs, which you can also link to directly ([`#protect`](https://biggamer123.github.io/closeline-stellar/#protect), for example):
 
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
 2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.
@@ -141,7 +141,7 @@ Then `npm run bot` opens and settles the demo markets. To run it from GitHub ins
 
 Closeline is an idea we've built before, on other chains: [Solana](https://github.com/biggamer123/closeline) and [Gno.land](https://github.com/biggamer123/closeline-gnoland). The Solana version was built from December 2 and the Gno.land one from December 10, with its last commit on December 14, 2026, the day submissions opened here. This repo was started after that.
 
-**Carried over:** the name, the YES/NO ticket idea, the choice of the pm-AMM, and the app's look (colours, fonts and layout ideas). The first page is adapted from the Gno.land version: its headline, hero artwork, section ideas and scroll animations.
+**Carried over:** the name, the YES/NO ticket idea, the choice of the pm-AMM, and the app's look (colours, fonts and layout ideas). Some section ideas on the first page come from the Gno.land version.
 
 **New for Stellar:** everything else in this repo. The contracts are new Rust, including the fixed-point maths. The design changed too: the contract now prices openings, re-pegs its own pools and settles from Reflector, which replaces the price server and signing key the Gno.land version relied on.
 

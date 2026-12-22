@@ -35,7 +35,7 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
   const asset = assets.get(symbol);
   const spot = spots.get(symbol);
   if (!asset || spot == null) {
-    return <div className="flex min-h-[560px] items-center justify-center rounded-[28px] bg-white p-8 text-ink-2">{rows ? "The oracle's prices are paused right now. Try again soon." : "Loading live prices from Stellar…"}</div>;
+    return <div className="flex min-h-[560px] items-center justify-center rounded-[28px] border border-line bg-surface p-8 text-muted">{rows ? "The oracle's prices are paused right now. Try again soon." : "Loading live prices from Stellar…"}</div>;
   }
 
   const secs = span.secs - HOUR + HOUR / 3;
@@ -52,8 +52,8 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="flex flex-col rounded-[28px] bg-white p-6 md:p-8">
-        <h3 className="text-sm font-medium text-ink-2">Pick an asset</h3>
+      <div className="flex flex-col rounded-[28px] border border-line bg-surface p-6 md:p-8">
+        <h3 className="text-sm font-medium text-muted">Pick an asset</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {symbols.map((s) => (
             <button
@@ -61,14 +61,14 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
               type="button"
               aria-pressed={s === symbol}
               onClick={() => setPicked(s)}
-              className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm ${s === symbol ? "border-ink bg-ink text-white" : "border-[#d0d9e6] hover:border-ink-2"}`}
+              className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm ${s === symbol ? "border-foreground bg-foreground text-ink" : "border-line hover:border-muted"}`}
             >
               <AssetBadge symbol={s} size={26} />
               {look(s).name}
             </button>
           ))}
         </div>
-        <h3 className="mt-6 text-sm font-medium text-ink-2">Pick a deadline</h3>
+        <h3 className="mt-6 text-sm font-medium text-muted">Pick a deadline</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {SPANS.map((s) => (
             <button
@@ -76,35 +76,35 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
               type="button"
               aria-pressed={s === span}
               onClick={() => setSpan(s)}
-              className={`rounded-full border px-3.5 py-1.5 text-sm ${s === span ? "border-ink bg-ink text-white" : "border-[#d0d9e6] hover:border-ink-2"}`}
+              className={`rounded-full border px-3.5 py-1.5 text-sm ${s === span ? "border-foreground bg-foreground text-ink" : "border-line hover:border-muted"}`}
             >
               {s.label}
             </button>
           ))}
         </div>
-        <div className="mt-6 flex items-baseline justify-between text-sm font-medium text-ink-2">
+        <div className="mt-6 flex items-baseline justify-between text-sm font-medium text-muted">
           <label htmlFor="try-level">Drag the price</label>
           <span>now ${priceText(spot)}</span>
         </div>
         <input
           id="try-level"
           type="range"
-          className="mt-3 h-8 w-full accent-[#2f6fe0]"
+          className="mt-3 h-8 w-full accent-yes"
           min={min}
           max={max}
           value={notch}
           aria-valuetext={`$${priceText(level)}`}
           onChange={(e) => setDistance(Math.log((Number(e.target.value) * step) / spot) / move)}
         />
-        <div className="mt-5 rounded-2xl bg-paper p-5">
+        <div className="mt-5 rounded-2xl bg-surface-2 p-5">
           <p className="font-display text-xl leading-snug font-semibold md:text-2xl">
             “Will {name} be at or above ${priceText(level)} {span.phrase}?”
           </p>
-          <p className="mt-2 text-sm text-ink-2">
+          <p className="mt-2 text-sm text-muted">
             {gap < 0.0005 ? "That's today's price, so it's close to a coin flip." : level > spot ? `It has to rise ${(gap * 100).toFixed(1)}% for Yes to win.` : `It can fall ${(gap * 100).toFixed(1)}% and Yes still wins.`}
           </p>
         </div>
-        <h3 className="mt-6 text-sm font-medium text-ink-2">Pretend to spend</h3>
+        <h3 className="mt-6 text-sm font-medium text-muted">Pretend to spend</h3>
         <div className="mt-3 flex gap-2">
           {[5, 10, 25].map((amount) => (
             <button
@@ -112,7 +112,7 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
               type="button"
               aria-pressed={amount === spend}
               onClick={() => setSpend(amount)}
-              className={`rounded-full border px-4 py-1.5 text-sm ${amount === spend ? "border-ink bg-ink text-white" : "border-[#d0d9e6] hover:border-ink-2"}`}
+              className={`rounded-full border px-4 py-1.5 text-sm ${amount === spend ? "border-foreground bg-foreground text-ink" : "border-line hover:border-muted"}`}
             >
               ${amount}
             </button>
@@ -120,7 +120,7 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
         </div>
       </div>
 
-      <div className="flex flex-col rounded-[28px] bg-[#dbe6fc] p-6 md:p-8">
+      <div className="flex flex-col rounded-[28px] border border-line bg-surface-2 p-6 md:p-8">
         <Curve spot={spot} level={level} move={move} yes={yes} />
         <div className="mt-5 grid grid-cols-2 gap-3">
           <SideButton on={side === "yes"} label="Yes" price={cents(yes)} color="bg-yes" onClick={() => setSide("yes")} />
@@ -130,11 +130,11 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
           If you're right, you get about <strong>{usd(payout)}</strong>. If you're wrong, you lose the <strong>${spend}</strong> and nothing more.
         </p>
         <div className="mt-auto pt-6">
-          <button type="button" onClick={onOpen} className="font-display w-full rounded-full bg-ink py-3.5 text-lg font-semibold text-white hover:bg-[#1f2d36]">
+          <button type="button" onClick={onOpen} className="font-display w-full rounded-full bg-foreground py-3.5 text-lg font-semibold text-ink hover:bg-white">
             See the open markets
           </button>
         </div>
-        <p className="mt-3 text-sm text-ink-2">Live prices, the contract's own formula, and its 2% fee. A big trade in a small pool gets a slightly worse price.</p>
+        <p className="mt-3 text-sm text-muted">Live prices, the contract's own formula, and its 2% fee. A big trade in a small pool gets a slightly worse price.</p>
       </div>
     </div>
   );
@@ -142,7 +142,7 @@ export function Playground({ assets, rows, onOpen }: { assets: Map<string, Asset
 
 function SideButton({ on, label, price, color, onClick }: { on: boolean; label: string; price: string; color: string; onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-2xl px-4 py-3 text-left text-ink ${color} ${on ? "outline-3 outline-offset-2 outline-ink" : "opacity-55 hover:opacity-80"}`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-2xl px-4 py-3 text-left text-ink ${color} ${on ? "outline-3 outline-offset-2 outline-foreground" : "opacity-55 hover:opacity-80"}`}>
       <span className="block text-sm font-medium">{label}</span>
       <span className="font-display block text-3xl font-semibold">{price}</span>
     </button>
@@ -163,17 +163,17 @@ function Curve({ spot, level, move, yes }: { spot: number; level: number; move: 
   };
   return (
     <div>
-      <p className="text-sm text-ink-2">Chance of Yes</p>
+      <p className="text-sm text-muted">Chance of Yes</p>
       <p className="font-display text-6xl leading-none font-semibold md:text-7xl">{Math.round(shown)}%</p>
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-3 h-auto w-full" role="img" aria-label={`Every price it could end at. ${Math.round(yes * 100)}% of the outcomes are at or above $${priceText(level)}.`}>
         <path d={area(-reach, at)} className="fill-no" />
         <path d={area(at, reach)} className="fill-yes" />
-        <line x1={x(at)} x2={x(at)} y1="14" y2={base} className="stroke-ink" strokeWidth="2.5" />
-        <line x1="0" x2={width} y1={base} y2={base} className="stroke-ink" strokeWidth="1.5" />
-        <text x="2" y={height - 6} fontSize="13" className="fill-ink-2">
+        <line x1={x(at)} x2={x(at)} y1="14" y2={base} className="stroke-foreground" strokeWidth="2.5" />
+        <line x1="0" x2={width} y1={base} y2={base} className="stroke-foreground" strokeWidth="1.5" />
+        <text x="2" y={height - 6} fontSize="13" className="fill-muted">
           ends lower: No wins
         </text>
-        <text x={width - 2} y={height - 6} fontSize="13" textAnchor="end" className="fill-ink-2">
+        <text x={width - 2} y={height - 6} fontSize="13" textAnchor="end" className="fill-muted">
           ends higher: Yes wins
         </text>
       </svg>
