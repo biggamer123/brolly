@@ -1,0 +1,26 @@
+{
+  "name": "closeline-stellar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Closeline on Stellar: YES/NO price tickets, settled from an on-chain oracle.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "bot",
+    "app"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "npm install --no-audit --no-fund && npm run dev",
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app",
+    "bot": "node bot/src/run.js",
+    "demo": "node bot/src/demo.js",
+    "test": "npm run test:js && npm run test:contracts",
+    "test:js": "node --test \"bot/test/*.test.js\" \"app/test/*.test.ts\"",
+    "test:contracts": "cargo test",
+    "lint": "npm run typecheck -w app && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings"
+  }
+}

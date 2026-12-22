@@ -1,0 +1,17 @@
+[package]
+name = "closeline-test-dollar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A faucet token for trying Closeline on testnet. Not money."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+soroban-token-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

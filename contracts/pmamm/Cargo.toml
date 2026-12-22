@@ -1,0 +1,9 @@
+[package]
+name = "pmamm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fixed-point pm-AMM maths: the market maker for YES/NO tickets, with no floating point."
+
+[lib]
+doctest = false

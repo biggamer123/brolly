@@ -1,0 +1,8 @@
+{
+  "name": "@closeline/bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Opens the demo markets and calls settle and claim on time. It has no special powers.",
+  "dependencies": { "@stellar/stellar-sdk": "17.4.0" }
+}

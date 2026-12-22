@@ -1,0 +1,8 @@
+target/
+node_modules/
+dist/
+.env
+.env.local
+keys/
+test_snapshots/
+.DS_Store

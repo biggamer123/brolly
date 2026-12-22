@@ -1,0 +1,142 @@
+# Closeline on Stellar
+
+**Cover for what you hold, priced as a simple question.** "Will XLM end Friday at or above $0.105?" A YES ticket pays $1 if it does, a NO ticket pays $1 if it doesn't. You can't lose more than you pay, there's no margin, and nobody can liquidate you.
+
+The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result.
+
+> Stellar **testnet** only, with test money. Not audited.
+
+## How to run
+
+You need Node 22.12 or newer. Nothing else: no wallet extension, no keys, no `.env`. From this folder:
+
+```bash
+npm start
+```
+
+Open http://localhost:5173. The app makes a throwaway testnet wallet in your browser, funds it from Stellar's faucet and gives it $100 of test dollars. That takes about 10 seconds.
+
+Prefer a terminal? This makes a new wallet and does one real buy and sell on testnet, printing the transaction links:
+
+```bash
+npm install && npm run demo
+```
+
+## Two-minute tour
+
+1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
+2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro or gold. Sell back any time before trading ends.
+3. **Launch.** Open your own market. You choose the asset, level and deadline. The contract chooses the price.
+4. **Receipts.** See the exact oracle prices each result came from. **Check** redoes the settlement in your browser and compares every price with Reflector's own history.
+
+## Who it's for
+
+People who hold a volatile asset and want to be paid if it drops this week, without an options account, margin or a liquidation price. A freelancer paid in XLM who has rent due on Friday is the person we had in mind.
+
+Traders and pool creators are the other side of that. A creator puts up the pool and earns the 2% fee on every trade, and can end up with more or less than they put in.
+
+## Live on testnet
+
+| | |
+|---|---|
+| Market contract | [`CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS`](https://stellar.expert/explorer/testnet/contract/CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS) |
+| Test dollar | [`CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR`](https://stellar.expert/explorer/testnet/contract/CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR) |
+| Contract code (SHA-256) | `a8cfadadf3c82e293ae6f048d9f61ad9e1c4a44f00669945f13c75aec1bbef8a` |
+| Oracles | Reflector [crypto](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) and [fiat](https://stellar.expert/explorer/testnet/contract/CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W) |
+
+Market #1, start to finish on December 22, 2026. "Bitcoin at or above $45,180 at 14:00 UTC?"
+
+| Step | Who | Transaction |
+|---|---|---|
+| Opened with a $100 pool | our bot's wallet | [`826da023…`](https://stellar.expert/explorer/testnet/tx/826da0235aa29965caf29109b6c2f956a05319868eaaae4d240f0dff432e25cb) |
+| Bought $10 of YES | a test trader | [`6cd17734…`](https://stellar.expert/explorer/testnet/tx/6cd17734f3621bb6d1f8bf8e87bb8adbaa93565d1adfec5b3e384e5b76bc3f8f) |
+| Settled NO: three prices averaging $45,101.22 | a different wallet, from the app | [`3d824a4e…`](https://stellar.expert/explorer/testnet/tx/3d824a4edd592f2041196ac201ef35577ed31dccb38bd70a87c596ddf57d5406) |
+| Collected $10.16 on 10.16 NO tickets | that wallet | [`473270a5…`](https://stellar.expert/explorer/testnet/tx/473270a50026ba582d2052f66351a03f9fe03cb85ca89179ab8044fdcb9985eb) |
+
+All of these wallets are ours. Nobody outside the project has used it yet.
+
+## How it works
+
+```mermaid
+flowchart LR
+  T[Trader] -- buy, sell, claim --> C
+  M[Market creator] -- open + seed --> C
+  A[Anyone] -- settle --> C
+  C[Closeline contract] -- lastprice, price at time --> R[Reflector oracle]
+  C -- holds and pays --> D[Dollar token]
+```
+
+**Every ticket is backed.** One dollar mints one YES and one NO, and exactly one of them pays $1. The contract always holds the dollars for every ticket that can win. The pool can't promise more than it has.
+
+**The price comes from a pm-AMM.** This is the [market maker Paradigm published](https://www.paradigm.xyz/2024/11/pm-amm) for outcome tokens, which spreads the pool's losses evenly over a market's life. Soroban has no floating point, so [`contracts/pmamm`](contracts/pmamm/src) does the normal distribution, its inverse, logs, roots and the curve in integers. The tests compare it with high-precision reference values.
+
+**A stale pool corrects itself.** Usually when the real price moves, the first trader to notice takes the pool's money, or a bot has to keep correcting it. Here the contract checks the oracle before each trade. If the pool is more than 5 points from the fair chance, it hands surplus tickets back to the creator until what's left sits at the fair price. Nobody trades against the pool to do it.
+
+**Settlement is a published rule.** It's in [`rule.rs`](contracts/market/src/rule.rs):
+
+1. Trading stops when the settlement window opens (the last 15 to 60 minutes).
+2. The contract reads each 5-minute price in the window from Reflector's history.
+3. A price more than 10% from the window's median counts as missing.
+4. At least three quarters must be there, with never two missing in a row. The plain average decides.
+5. If not, it tries the next two windows. If those fail too, or nobody settles within 12 hours, every ticket pays 50 cents.
+
+Anyone can call `settle`, and anyone can call `claim` for anyone. The money only ever goes to the ticket holder.
+
+## Who you have to trust
+
+- **Reflector**, for prices. The rule above limits what one bad or missing price can do. It can't help if the oracle is wrong for the whole window.
+- **The admin**, for a little. It can list assets, set the volatility used for *new* markets, and pause opening and trading. It can't change a market, a result or a payout, can't swap a listed asset's oracle, and can't stop settling or claiming. The contract has no upgrade function.
+- **Not the bot.** [`bot/`](bot/src/run.js) opens the demo markets, settles and pays people out so they don't have to. It has no special rights. If it stops, anyone can press "Settle now" in Receipts.
+
+## What's unfinished or simplified
+
+- **The dollar is ours.** `tUSD` is a test token with a faucet. The market contract takes any standard Stellar token with 7 decimals, so a real deployment would pass in USDC. We haven't done that.
+- **The wallet is a key in your browser's storage.** That's fine for test money and wrong for real money. There's no Freighter or passkey support yet.
+- **The demo pools are ours**, $500 each or less, so big trades move the price a lot. No outside liquidity.
+- **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
+- **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
+- **Testnet entries expire.** Contract code there lasts about 7 days unless someone pays to renew it, which `scripts/extend.sh` does. An expired contract isn't lost: it can be restored, or `scripts/deploy.sh` puts up a new one and updates the app.
+- **The bot has to be running** for new demo markets to appear. Without it you can still launch your own.
+
+## Tests
+
+```bash
+npm test
+```
+
+44 tests: 34 for the contracts and 10 for the bot and app. The contract tests need Rust; `npm run test:js` runs the rest without it. The main ones:
+
+- **Solvency:** 48 random markets, with random trades, price moves, gaps and outcomes. After everyone claims, the contract has paid out everything it owed and never more than it took in.
+- **Maths:** checked against high-precision reference values (`scripts/reference.py`) and round trips.
+- **Settlement:** missing prices, wild prices, late settlement, later windows, voids.
+- **Access:** who can call what, pausing, and slippage limits.
+
+## Deploying your own
+
+Needs Rust 1.100.1 with the `wasm32v1-none` target, and Stellar CLI 30.0.1.
+
+```bash
+./scripts/deploy.sh
+```
+
+Then `npm run bot` opens and settles the demo markets.
+
+## What's in here
+
+| Folder | What it is |
+|---|---|
+| `contracts/market` | The Closeline contract |
+| `contracts/pmamm` | The market maker's maths, usable on its own |
+| `contracts/test-dollar` | The test token and faucet |
+| `app` | The web app: React, static files, no server |
+| `bot` | Opens demo markets, settles, pays out, and the terminal demo |
+
+## What existed before this hackathon
+
+Closeline is an idea we've built before, on other chains: [Solana](https://github.com/biggamer123/closeline) and [Gno.land](https://github.com/biggamer123/closeline-gnoland). The Solana version was built from December 2 and the Gno.land one from December 10, with its last commit on December 14, 2026, the day submissions opened here. This repo was started after that.
+
+**Carried over:** the name, the YES/NO ticket idea, the choice of the pm-AMM, and the app's look (colours, fonts and layout ideas).
+
+**New for Stellar:** all the code in this repo. The contracts are new Rust, including the fixed-point maths. The design changed too: the contract now prices openings, re-pegs its own pools and settles from Reflector, which replaces the price server and signing key the Gno.land version relied on.
+
+Built with help from Claude Code. MIT licensed.
