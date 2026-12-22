@@ -47,4 +47,4 @@ console.log(link(bought.hash));
 const half = bought.value / 2n;
 const sold = await send(closeline.sell({ who: me.publicKey(), id, side: Side.Yes, tickets: half, min_dollars: 0n }));
 console.log(`\nSold half back for ${usd(sold.value)}\n${link(sold.hash)}`);
-console.log(`\nThe rest settles from Reflector's prices after the deadline. Anyone can call settle(${id}).`);
+console.log(`\nThe rest settles from the oracle's prices after the deadline. Anyone can call settle(${id}).`);

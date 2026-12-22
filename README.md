@@ -4,7 +4,7 @@
 
 **Cover for what you hold, priced as a simple question.** "Will XLM end Friday at or above $0.105?" A YES ticket pays $1 if it does, a NO ticket pays $1 if it doesn't. You can't lose more than you pay, there's no margin, and nobody can liquidate you.
 
-The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result.
+The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result. Tokenized stocks are the one exception: [our bot posts those prices](#tokenized-stocks), and anyone can check them.
 
 **Try it: [biggamer123.github.io/closeline-stellar](https://biggamer123.github.io/closeline-stellar/)**
 
@@ -60,6 +60,14 @@ Market #1, start to finish on December 22, 2026. "Bitcoin at or above $45,180 at
 | Settled NO: three prices averaging $45,101.22 | a different wallet, from the app | [`3d824a4e…`](https://stellar.expert/explorer/testnet/tx/3d824a4edd592f2041196ac201ef35577ed31dccb38bd70a87c596ddf57d5406) |
 | Collected $10.16 on 10.16 NO tickets | that wallet | [`473270a5…`](https://stellar.expert/explorer/testnet/tx/473270a50026ba582d2052f66351a03f9fe03cb85ca89179ab8044fdcb9985eb) |
 
+Market #60, a tokenized stock, settled by the bot the same day. "Nvidia at or above $134.95 at 20:50 UTC?"
+
+| Step | Transaction |
+|---|---|
+| Opened with a $50 pool | [`b517d0fa…`](https://stellar.expert/explorer/testnet/tx/b517d0fae59cb89d41fe715aca8ca6d2dc1531d21ee59e49ea0cb1abfcf59a9f) |
+| Settled YES: three prices averaging $135.01, all matching Kraken's record | [`8d7534d1…`](https://stellar.expert/explorer/testnet/tx/8d7534d1aef6d94c381568583dab6476d1a9ed26bbf5a66279e7fe58eabb5c93) |
+| Paid $8.73 to a test trader who had spent $5 | [`b2326fda…`](https://stellar.expert/explorer/testnet/tx/b2326fda3784e2b7b94a1e41dac6069227deb386c4524f210477d9d6e8d2e6e2) |
+
 All of these wallets are ours. Nobody outside the project has used it yet.
 
 ## How it works
@@ -91,7 +99,7 @@ Anyone can call `settle`, and anyone can call `claim` for anyone. The money only
 
 ### Tokenized stocks
 
-Reflector has no stock prices, and the services that sign them charge for it. So stocks work differently, and less trustlessly. Our bot copies the price of four tokenized stocks from [Kraken](https://www.kraken.com/xstocks) to a second contract, [`price-log`](contracts/price-log/src/lib.rs), every 5 minutes. The contract limits what the bot can do:
+Reflector has no stock prices, and the services that sign them charge for it. So stocks work differently, and less trustlessly. Our bot copies the price of four tokenized stocks from [Kraken](https://docs.kraken.com/api/docs/rest-api/get-ohlc-data) to a second contract, [`price-log`](contracts/price-log/src/lib.rs), every 5 minutes. The contract limits what the bot can do:
 
 - Each price can be posted once and never changed.
 - It has to arrive within 10 minutes of its time, and a market can't settle until those 10 minutes are up. So nobody can add a price once they can see how a market would end.
@@ -109,7 +117,7 @@ The price for 14:35 is the close of Kraken's public 14:30 to 14:35 candle, so an
 ## What's unfinished or simplified
 
 - **The dollar is ours.** `tUSD` is a test token with a faucet. The market contract takes any standard Stellar token with 7 decimals, so a real deployment would pass in USDC. We haven't done that.
-- **The wallet is a key in your browser's storage.** That's fine for test money and wrong for real money. There's no Freighter or passkey support yet.
+- **The wallet is a key in your browser's storage.** That's fine for test money and wrong for real money. There's no Varial (formerly Freighter) or passkey support yet.
 - **The demo pools are ours**, $500 each or less, so big trades move the price a lot. No outside liquidity.
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
 - **Prices lag by up to about 5 minutes**, because that's how often Reflector posts. A fast trader has an edge inside the 5-point band.
