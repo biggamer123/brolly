@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and deploy Closeline to Stellar testnet: the test dollar, the market contract and its
+# Build and deploy Brolly to Stellar testnet: the test dollar, the market contract and its
 # assets. Writes the addresses to deployments/testnet.json, which the app and the bot read.
 #
 # Needs the Stellar CLI (30.0.1) and Rust with the wasm32v1-none target. Test keys are made on
@@ -29,8 +29,8 @@ stellar contract build --quiet
 # while its stored state is over target. A new Friendbot-funded wallet pays for each upload.
 echo "Uploading"
 stellar keys generate uploader --fund --overwrite "${NET[@]}" >/dev/null 2>&1
-DOLLAR_HASH=$(stellar contract upload --wasm "$WASM/closeline_test_dollar.wasm" --source-account uploader "${NET[@]}")
-MARKET_HASH=$(stellar contract upload --wasm "$WASM/closeline_market.wasm" --source-account uploader "${NET[@]}")
+DOLLAR_HASH=$(stellar contract upload --wasm "$WASM/brolly_test_dollar.wasm" --source-account uploader "${NET[@]}")
+MARKET_HASH=$(stellar contract upload --wasm "$WASM/brolly_market.wasm" --source-account uploader "${NET[@]}")
 
 echo "Deploying the test dollar"
 DOLLAR=$(stellar contract deploy --wasm-hash "$DOLLAR_HASH" --source-account admin "${NET[@]}" -- --admin "$ADMIN")

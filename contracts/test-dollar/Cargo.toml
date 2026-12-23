@@ -1,9 +1,9 @@
 [package]
-name = "closeline-test-dollar"
+name = "brolly-test-dollar"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "A faucet token for trying Closeline on testnet. Not money."
+description = "A faucet token for trying Brolly on testnet. Not money."
 
 [lib]
 crate-type = ["cdylib", "rlib"]

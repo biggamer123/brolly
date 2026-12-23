@@ -10,7 +10,7 @@ import { reducedMotion } from "../lib/scroll.ts";
 import SplitText from "../vendor/react-bits/SplitText.tsx";
 import { POINTS, THREADS, makeThreads } from "./futures.ts";
 
-const REPO = "https://github.com/biggamer123/closeline-stellar";
+const REPO = "https://github.com/biggamer123/brolly";
 const DAY = 86_400;
 const HOUR = 3_600;
 /** The chart shows this many typical moves above and below today's price. */
@@ -67,10 +67,10 @@ export function Hero({ assets, rows, onOpen, onExplain }: Props) {
 
   return (
     <header className="relative isolate flex min-h-svh flex-col overflow-hidden lg:block lg:h-svh lg:min-h-[640px]">
-      <nav aria-label="About Closeline" className="relative z-10 mx-auto flex w-full max-w-[1500px] items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:px-12 lg:pt-8">
+      <nav aria-label="About Brolly" className="relative z-10 mx-auto flex w-full max-w-[1500px] items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:px-12 lg:pt-8">
         <span className="flex items-center gap-2.5">
           <img src="./icon.svg" width="34" height="34" alt="" />
-          <span className="font-display text-2xl font-semibold">closeline</span>
+          <span className="font-display text-2xl font-semibold">brolly</span>
         </span>
         <span className="flex items-center gap-1 sm:gap-2">
           <button type="button" onClick={onExplain} className="hidden rounded-full px-4 py-2 text-muted hover:text-foreground sm:block">

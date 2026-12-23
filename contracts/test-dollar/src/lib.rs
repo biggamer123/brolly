@@ -1,4 +1,4 @@
-//! A test dollar with a faucet, so anyone can try Closeline on testnet. It is not money.
+//! A test dollar with a faucet, so anyone can try Brolly on testnet. It is not money.
 //!
 //! It implements the standard token interface (SEP-41), so the market contract can't tell it
 //! from USDC: a real deployment only passes a different token address.
@@ -145,7 +145,7 @@ impl TokenInterface for TestDollar {
     }
 
     fn name(env: Env) -> String {
-        String::from_str(&env, "Closeline Test Dollar")
+        String::from_str(&env, "Brolly Test Dollar")
     }
 
     fn symbol(env: Env) -> String {

@@ -46,7 +46,7 @@ export function CoverStory({ onOpen }: { onOpen: () => void }) {
       <ScrollWords text="Paid in XLM, with rent due Friday?" />
       <Reveal>
         <p className="mx-auto mt-5 max-w-2xl text-center text-lg text-muted">
-          Say you hold $500 of XLM and can't afford a bad week. Closeline sells cover: pay a little now, and get paid if XLM ends the week below a price you choose.
+          Say you hold $500 of XLM and can't afford a bad week. Brolly sells cover: pay a little now, and get paid if XLM ends the week below a price you choose.
         </p>
       </Reveal>
       <Reveal className="mt-12">
@@ -103,7 +103,7 @@ export function CoverStory({ onOpen }: { onOpen: () => void }) {
             <thead>
               <tr className="font-display text-lg">
                 <th className="p-4 md:px-6" />
-                <th className="bg-yes/15 p-4 font-semibold md:px-6">Closeline cover</th>
+                <th className="bg-yes/15 p-4 font-semibold md:px-6">Brolly cover</th>
                 <th className="p-4 font-semibold md:px-6">Stop-loss order</th>
                 <th className="p-4 font-semibold md:px-6">Shorting a perp</th>
               </tr>

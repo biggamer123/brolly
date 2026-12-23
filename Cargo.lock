@@ -230,6 +230,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "brolly-market"
+version = "0.1.0"
+dependencies = [
+ "pmamm",
+ "soroban-sdk",
+]
+
+[[package]]
+name = "brolly-price-log"
+version = "0.1.0"
+dependencies = [
+ "brolly-market",
+ "soroban-sdk",
+]
+
+[[package]]
+name = "brolly-test-dollar"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+ "soroban-token-sdk",
+]
+
+[[package]]
 name = "bs58"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -299,30 +323,6 @@ dependencies = [
  "num-traits",
  "serde",
  "windows-link",
-]
-
-[[package]]
-name = "closeline-market"
-version = "0.1.0"
-dependencies = [
- "pmamm",
- "soroban-sdk",
-]
-
-[[package]]
-name = "closeline-price-log"
-version = "0.1.0"
-dependencies = [
- "closeline-market",
- "soroban-sdk",
-]
-
-[[package]]
-name = "closeline-test-dollar"
-version = "0.1.0"
-dependencies = [
- "soroban-sdk",
- "soroban-token-sdk",
 ]
 
 [[package]]

@@ -1,9 +1,9 @@
 [package]
-name = "closeline-market"
+name = "brolly-market"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Closeline: YES/NO price tickets on Stellar, settled from an on-chain oracle."
+description = "Brolly: YES/NO price tickets on Stellar, settled from an on-chain oracle."
 
 [lib]
 crate-type = ["cdylib", "rlib"]

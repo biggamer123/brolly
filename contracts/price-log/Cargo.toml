@@ -1,5 +1,5 @@
 [package]
-name = "closeline-price-log"
+name = "brolly-price-log"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,4 +14,4 @@ soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
-closeline-market = { path = "../market" }
+brolly-market = { path = "../market" }

@@ -169,7 +169,7 @@ function Face({ side, style }: { side: Flavour; style: CSSProperties }) {
       <Shape fill="var(--color-background)" className="-z-10" />
       <div className="flex items-center justify-between">
         <img src="./icon.svg" width="34" height="34" alt="" />
-        <span className="font-display font-semibold">closeline</span>
+        <span className="font-display font-semibold">brolly</span>
       </div>
       <div className="font-display mt-auto leading-[0.9] font-bold tracking-tight text-balance" style={{ color: side.colour, fontSize: side.label.length > 3 ? "min(9.5svh, 14.5vw, 88px)" : "min(13svh, 20vw, 120px)" }}>
         {side.label}

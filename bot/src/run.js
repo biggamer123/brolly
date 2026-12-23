@@ -1,4 +1,4 @@
-// The Closeline bot. Every minute it:
+// The Brolly bot. Every minute it:
 //   1. settles every market whose window has closed,
 //   2. claims for everyone who traded, so winnings arrive by themselves,
 //   3. opens the demo rounds that should exist (see plan.js).
@@ -25,7 +25,7 @@ const RESERVE_XLM = 500;
 const once = process.argv.includes("--once");
 
 const house = houseKeypair();
-const closeline = await connect(deployment.market, house);
+const brolly = await connect(deployment.market, house);
 const log = (...words) => console.log(new Date().toISOString().slice(0, 19), ...words);
 
 /** Markets that may still need something, by id. */
@@ -44,11 +44,11 @@ async function pass() {
 
 /** Read the markets opened since the last pass. The longest run 8 days, so 9 days back is enough. */
 async function learnMarkets() {
-  const count = await read(closeline.count());
+  const count = await read(brolly.count());
   const now = Date.now() / 1000;
   let before = count + 1;
   while (before > newestSeen + 1) {
-    const page = await read(closeline.markets({ before, limit: Math.min(20, before - 1 - newestSeen) }));
+    const page = await read(brolly.markets({ before, limit: Math.min(20, before - 1 - newestSeen) }));
     for (const { market } of page) {
       // The bot pays the creator last, so a day later there's nothing left to do.
       const done = market.creator_paid && Number(market.deadline) < now - DAY;
@@ -67,7 +67,7 @@ async function openRounds() {
     log(`not opening: ${balance.toFixed(0)} XLM left, keeping it for settlement`);
     return;
   }
-  const assets = new Map(await read(closeline.assets()));
+  const assets = new Map(await read(brolly.assets()));
   for (const round of roundsAt(now)) {
     const exists = [...pending.values()].some(
       (market) => market.asset === round.asset && Number(market.deadline) === round.deadline && market.creator === house.publicKey(),
@@ -85,7 +85,7 @@ async function openRounds() {
 
 async function openLevel(round, asset, level) {
   const { value: id, feeXlm } = await send(
-    closeline.open({
+    brolly.open({
       creator: house.publicKey(),
       asset: round.asset,
       level: toUnits(level, asset.decimals),
@@ -103,10 +103,10 @@ async function settleDue() {
     if (now < Number(deadline) + SETTLE_DELAY) continue;
     await attempt(`settle #${id}`, async () => {
       // Read it again: anyone may have settled or claimed since.
-      const { market } = await read(closeline.market({ id }));
+      const { market } = await read(brolly.market({ id }));
       let outcome = market.outcome;
       if (outcome === 0) {
-        const settled = await send(closeline.settle({ id }));
+        const settled = await send(brolly.settle({ id }));
         outcome = settled.value;
         log(`settled #${id}: ${OUTCOME[outcome]} ${settled.hash} (${settled.feeXlm?.toFixed(1)} XLM)`);
       }
@@ -120,10 +120,10 @@ async function settleDue() {
 
 /** Pay one address if it's owed anything. */
 async function claimFor(market, outcome, who) {
-  const position = await read(closeline.position({ id: market.id, who }));
+  const position = await read(brolly.position({ id: market.id, who }));
   const owed = position.claimed ? 0n : outcome === 1 ? position.yes : outcome === 2 ? position.no : position.yes + position.no;
   if (owed === 0n && (who !== market.creator || market.creator_paid)) return;
-  const { value, hash } = await send(closeline.claim({ id: market.id, who }));
+  const { value, hash } = await send(brolly.claim({ id: market.id, who }));
   log(`paid $${(Number(value) / 1e7).toFixed(2)} to ${who.slice(0, 6)}… for #${market.id} ${hash}`);
 }
 

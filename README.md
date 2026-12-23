@@ -1,21 +1,23 @@
-# Closeline on Stellar
+# Brolly on Stellar
 
-[![Closeline: Will XLM close above your line? A price chart with 84 possible futures, split by a line.](app/public/cover.jpg)](https://biggamer123.github.io/closeline-stellar/)
+[![Brolly: Will XLM close above your line? A price chart with 84 possible futures, split by a line.](app/public/cover.jpg)](https://biggamer123.github.io/brolly/)
 
 **Cover for what you hold, priced as a simple question.** "Will XLM end Friday at or above $0.105?" A YES ticket pays $1 if it does, a NO ticket pays $1 if it doesn't. You can't lose more than you pay, there's no margin, and nobody can liquidate you.
 
+"Brolly" is British for umbrella: small, cheap cover for a bad day.
+
 The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result. Tokenized stocks are the one exception: [our bot posts those prices](#tokenized-stocks), and anyone can check them.
 
-**Try it: [biggamer123.github.io/closeline-stellar](https://biggamer123.github.io/closeline-stellar/)**
+**Try it: [biggamer123.github.io/brolly](https://biggamer123.github.io/brolly/)**
 
 > Stellar **testnet** only, with test money. Not audited.
 
 ## How to run
 
-Open the [live app](https://biggamer123.github.io/closeline-stellar/), or run it yourself. You need Node 22.12 or newer. Nothing else: no wallet extension, no keys, no `.env`.
+Open the [live app](https://biggamer123.github.io/brolly/), or run it yourself. You need Node 22.12 or newer. Nothing else: no wallet extension, no keys, no `.env`.
 
 ```bash
-git clone https://github.com/biggamer123/closeline-stellar && cd closeline-stellar && npm start
+git clone https://github.com/biggamer123/brolly && cd brolly && npm start
 ```
 
 Then open http://localhost:5173. Either way, the app makes a throwaway testnet wallet in your browser, funds it from Stellar's faucet and gives it $100 of test dollars. That takes about 10 seconds.
@@ -28,7 +30,7 @@ npm install && npm run demo
 
 ## Two-minute tour
 
-The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to spin a ticket through Yes, No, selling and cover, follow one from start to finish, try one at live prices, and see what cover would do for $500 of XLM. The last screen flies you through a letter into the app. It has four tabs, each with its own link, such as [`#protect`](https://biggamer123.github.io/closeline-stellar/#protect):
+The first page explains the idea. Drag the line through the ways XLM could go by tomorrow and watch the chance change. Scroll to spin a ticket through Yes, No, selling and cover, follow one from start to finish, try one at live prices, and see what cover would do for $500 of XLM. The last screen flies you through a letter into the app. It has four tabs, each with its own link, such as [`#protect`](https://biggamer123.github.io/brolly/#protect):
 
 1. **Protect.** Say what you hold, pick a level under today's price, and buy cover sized to the loss.
 2. **Markets.** Buy YES or NO on Bitcoin, Ethereum, Solana, XLM, the euro, gold, or tokenized Nvidia, Tesla, Apple and S&P 500. Sell back any time before trading ends.
@@ -48,7 +50,7 @@ Traders and pool creators are the other side of that. A creator puts up the pool
 | Market contract | [`CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS`](https://stellar.expert/explorer/testnet/contract/CBMLGVRMYSQWPBTCKMGB6Z5QB5VZUEUGU6B3BE7RMBA3JNYOWCPFRCDS) |
 | Test dollar | [`CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR`](https://stellar.expert/explorer/testnet/contract/CDRL3HVNA76BLUDP7L26SP5VTAOFEYUVT26WJESNR7HGZIPBX3LQQUQR) |
 | Price log for stocks | [`CAALGARVAXGKGF2U72LUFWR4P42O7RVPDLDY4N72MH6IAP7IVLG43PGF`](https://stellar.expert/explorer/testnet/contract/CAALGARVAXGKGF2U72LUFWR4P42O7RVPDLDY4N72MH6IAP7IVLG43PGF) |
-| Market contract code (SHA-256) | `a8cfadadf3c82e293ae6f048d9f61ad9e1c4a44f00669945f13c75aec1bbef8a` |
+| Market contract code (SHA-256) | `a8cfadadf3c82e293ae6f048d9f61ad9e1c4a44f00669945f13c75aec1bbef8a`, built from [commit `1c8728f`](https://github.com/biggamer123/brolly/tree/1c8728f). Renaming the packages since then changes the hash, not the logic. |
 | Oracles | Reflector [crypto](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) and [fiat](https://stellar.expert/explorer/testnet/contract/CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W) |
 
 Market #1, start to finish on December 22, 2026. "Bitcoin at or above $45,180 at 14:00 UTC?"
@@ -77,7 +79,7 @@ flowchart LR
   T[Trader] -- buy, sell, claim --> C
   M[Market creator] -- open + seed --> C
   A[Anyone] -- settle --> C
-  C[Closeline contract] -- lastprice, price at time --> R[Reflector oracle]
+  C[Brolly contract] -- lastprice, price at time --> R[Reflector oracle]
   C -- holds and pays --> D[Dollar token]
 ```
 
@@ -116,7 +118,7 @@ The price for 14:35 is the close of Kraken's public 14:30 to 14:35 candle, so an
 
 ## What's unfinished or simplified
 
-- **The dollar is ours.** `tUSD` is a test token with a faucet. The market contract takes any standard Stellar token with 7 decimals, so a real deployment would pass in USDC. We haven't done that.
+- **The dollar is ours.** `tUSD` is a test token with a faucet. The market contract takes any standard Stellar token with 7 decimals, so a real deployment would pass in USDC. We haven't done that. Stellar explorers show its full name as "Closeline Test Dollar", this project's first name, because a deployed token can't be renamed.
 - **The wallet is a key in your browser's storage.** That's fine for test money and wrong for real money. There's no Varial (formerly Freighter) or passkey support yet.
 - **The demo pools are ours**, $500 each and $5,000 for the weekly cover markets, so a big trade moves the price. Pools also shrink when the real price moves a lot. Protect warns you when a pool is too thin to give a fair price. There's no outside liquidity.
 - **Volatility is a fixed number per asset**, set by the admin. It isn't measured from the market, so a "fair" chance is only as good as that number.
@@ -152,7 +154,7 @@ Then `npm run bot` opens and settles the demo markets and posts the stock prices
 
 | Folder | What it is |
 |---|---|
-| `contracts/market` | The Closeline contract |
+| `contracts/market` | The Brolly contract |
 | `contracts/pmamm` | The market maker's maths, usable on its own |
 | `contracts/price-log` | The price log for tokenized stocks |
 | `contracts/test-dollar` | The test token and faucet |
@@ -161,9 +163,9 @@ Then `npm run bot` opens and settles the demo markets and posts the stock prices
 
 ## What existed before this hackathon
 
-Closeline is an idea we've built before, on other chains: [Solana](https://github.com/biggamer123/closeline) and [Gno.land](https://github.com/biggamer123/closeline-gnoland). The Solana version was built from December 2 and the Gno.land one from December 10, with its last commit on December 14, 2026, the day submissions opened here. This repo was started after that.
+Brolly was called "Closeline on Stellar" until December 23, 2026. Closeline is an idea we've built before, on other chains: [Solana](https://github.com/biggamer123/closeline) and [Gno.land](https://github.com/biggamer123/closeline-gnoland). The Solana version was built from December 2 and the Gno.land one from December 10, with its last commit on December 14, 2026, the day submissions opened here. This repo was started after that.
 
-**Carried over:** the name, the YES/NO ticket idea, the choice of the pm-AMM, and the app's look (colours, fonts and layout ideas). Some section ideas on the first page come from the Gno.land version.
+**Carried over:** the YES/NO ticket idea, the choice of the pm-AMM, and the app's look (colours, fonts and layout ideas). Some section ideas on the first page come from the Gno.land version.
 
 **New for Stellar:** everything else in this repo. The contracts are new Rust, including the fixed-point maths. The design changed too: the contract now prices openings, re-pegs its own pools and settles from Reflector, which replaces the price server and signing key the Gno.land version relied on.
 

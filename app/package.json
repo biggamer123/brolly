@@ -1,9 +1,9 @@
 {
-  "name": "@closeline/app",
+  "name": "@brolly/app",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Closeline's web app. Static files: every number comes from the contract or the oracle.",
+  "description": "Brolly's web app. Static files: every number comes from the contract or the oracle.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

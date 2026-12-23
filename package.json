@@ -1,8 +1,8 @@
 {
-  "name": "closeline-stellar",
+  "name": "brolly",
   "version": "0.1.0",
   "private": true,
-  "description": "Closeline on Stellar: YES/NO price tickets, settled from an on-chain oracle.",
+  "description": "Brolly on Stellar: YES/NO price tickets, settled from an on-chain oracle.",
   "license": "MIT",
   "type": "module",
   "workspaces": [

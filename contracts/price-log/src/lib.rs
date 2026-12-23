@@ -1,4 +1,4 @@
-//! A public price log, for assets that no oracle on Stellar covers. Closeline uses it for
+//! A public price log, for assets that no oracle on Stellar covers. Brolly uses it for
 //! tokenized stocks, with prices copied from Kraken.
 //!
 //! One key posts the prices, so you have to trust it to copy them honestly. The contract limits

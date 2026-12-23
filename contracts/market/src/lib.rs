@@ -1,4 +1,4 @@
-//! Closeline: YES/NO price tickets on Stellar.
+//! Brolly: YES/NO price tickets on Stellar.
 //!
 //! A ticket asks one question about a real price: "will Bitcoin's average price over the hour
 //! before Friday 4 PM be at or above $45,000?" A YES ticket pays $1 if so, a NO ticket pays $1
@@ -11,7 +11,7 @@
 //!   chance from the oracle's price, so a market can't be opened at a silly price.
 //! - **Trading.** Before each trade the pool is checked against the oracle, and re-pegged if it
 //!   has gone stale (see [`pool::repeg`]).
-//! - **Settling.** Anyone can call [`Closeline::settle`]. The contract reads the window's prices
+//! - **Settling.** Anyone can call [`Brolly::settle`]. The contract reads the window's prices
 //!   from the oracle's own history and applies the published rule (see [`rule`]).
 //!
 //! The admin can list assets, set the volatility used for *new* markets, and pause opening and
@@ -49,10 +49,10 @@ pub const MAX_DURATION: u64 = 8 * 24 * 3600;
 pub const MIN_WINDOW_PRICES: u64 = 3;
 
 #[contract]
-pub struct Closeline;
+pub struct Brolly;
 
 #[contractimpl]
-impl Closeline {
+impl Brolly {
     /// `token` is the dollar that tickets are bought with and paid in (7 decimals).
     pub fn __constructor(env: Env, admin: Address, token: Address) {
         env.storage().instance().set(&DataKey::Admin, &admin);

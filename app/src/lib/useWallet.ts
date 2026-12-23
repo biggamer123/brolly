@@ -1,11 +1,11 @@
-// A throwaway testnet wallet that lives in this browser, so anyone can try Closeline without an
+// A throwaway testnet wallet that lives in this browser, so anyone can try Brolly without an
 // extension. The key sits in localStorage: fine for test money, never for real money.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Keypair } from "@stellar/stellar-sdk";
 import { UNIT } from "./format.ts";
 import { actionsFor, dollarBalance, type Actions } from "./chain.ts";
 
-const KEY = "closeline:testnet-wallet";
+const KEY = "brolly:testnet-wallet";
 const TOP_UP_BELOW = 25n * BigInt(UNIT);
 
 function loadKeypair(): Keypair {

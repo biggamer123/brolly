@@ -1,4 +1,4 @@
-//! The part of the SEP-40 price oracle interface that Closeline reads. Reflector implements it.
+//! The part of the SEP-40 price oracle interface that Brolly reads. Reflector implements it.
 
 use soroban_sdk::{contractclient, contracttype, Address, Env, Symbol};
 

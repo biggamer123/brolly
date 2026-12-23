@@ -5,7 +5,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2">
       <img src="./icon.svg" width="28" height="28" alt="" />
-      <span className="font-display text-xl font-semibold">closeline</span>
+      <span className="font-display text-xl font-semibold">brolly</span>
     </span>
   );
 }

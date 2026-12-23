@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NET=(--network testnet --config-dir keys/stellar)
-WASM="${CARGO_TARGET_DIR:-target}/wasm32v1-none/release/closeline_price_log.wasm"
+WASM="${CARGO_TARGET_DIR:-target}/wasm32v1-none/release/brolly_price_log.wasm"
 MARKET=$(node -p "require('./deployments/testnet.json').market")
 
 # The poster is a wallet of its own: its key can post prices and nothing else.
@@ -14,7 +14,7 @@ if ! stellar keys address poster --config-dir keys/stellar >/dev/null 2>&1; then
 fi
 POSTER=$(stellar keys address poster --config-dir keys/stellar)
 
-stellar contract build --quiet --package closeline-price-log
+stellar contract build --quiet --package brolly-price-log
 stellar keys generate uploader --fund --overwrite "${NET[@]}" >/dev/null 2>&1
 HASH=$(stellar contract upload --wasm "$WASM" --source-account uploader "${NET[@]}")
 LOG=$(stellar contract deploy --wasm-hash "$HASH" --source-account uploader "${NET[@]}" -- --poster "$POSTER")

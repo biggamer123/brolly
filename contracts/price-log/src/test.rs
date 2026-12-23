@@ -1,8 +1,8 @@
 extern crate std;
 
-use closeline_market::{
+use brolly_market::{
     types::{Outcome, Side},
-    Closeline, CloselineClient, DOLLAR,
+    Brolly, BrollyClient, DOLLAR,
 };
 use soroban_sdk::{
     symbol_short,
@@ -146,7 +146,7 @@ fn a_market_settles_on_the_log() {
     env.cost_estimate().budget().reset_unlimited();
     let admin = Address::generate(&env);
     let token = env.register_stellar_asset_contract_v2(admin.clone()).address();
-    let market = CloselineClient::new(&env, &env.register(Closeline, (&admin, &token)));
+    let market = BrollyClient::new(&env, &env.register(Brolly, (&admin, &token)));
     let (house, alice) = (Address::generate(&env), Address::generate(&env));
     for who in [&house, &alice] {
         StellarAssetClient::new(&env, &token).mint(who, &(1_000 * DOLLAR));

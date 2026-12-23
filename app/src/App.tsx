@@ -90,7 +90,7 @@ export function App() {
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-          <button type="button" onClick={showIntro} title="What is Closeline?">
+          <button type="button" onClick={showIntro} title="What is Brolly?">
             <Logo />
           </button>
           <nav aria-label="Sections" className="scroll-thin order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
@@ -182,7 +182,7 @@ export function App() {
         <footer className="mx-auto max-w-6xl px-4 pt-4 pb-10 text-sm text-muted sm:px-6">
           Stellar testnet, test money only. Not audited.{" "}
           <button type="button" className="underline" onClick={showIntro}>
-            What is Closeline?
+            What is Brolly?
           </button>{" "}
           <a className="underline" href={contractUrl(deployment.market)} target="_blank" rel="noreferrer">
             Contract

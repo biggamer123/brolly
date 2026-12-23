@@ -1,8 +1,8 @@
-# Closeline on Stellar: notes for coding agents
+# Brolly on Stellar: notes for coding agents
 
 **Start the demo:** `npm start`, then open http://localhost:5173. Needs Node 22.12+, and nothing else. It talks to contracts already on Stellar testnet (`deployments/testnet.json`).
 
-**Live app:** https://biggamer123.github.io/closeline-stellar/ (`.github/workflows/pages.yml` publishes it from `main`).
+**Live app:** https://biggamer123.github.io/brolly/ (`.github/workflows/pages.yml` publishes it from `main`).
 
 **Check it works without a browser:** `npm install && npm run demo` makes a wallet and does a real buy and sell on testnet.
 
@@ -24,4 +24,5 @@
 - Deadlines and windows must be multiples of 300 seconds.
 - `settle` works from 10 minutes after the deadline. After 12 hours the market is void.
 - `keys/` holds throwaway testnet keys and is git-ignored. Never commit it.
+- The contracts on testnet were built from commit `1c8728f`, before the project was renamed from Closeline. Only names have changed since.
 - Changing a contract changes its hash. Redeploy with `scripts/deploy.sh`, then run `scripts/bindings.sh`.
