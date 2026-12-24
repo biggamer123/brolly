@@ -6,6 +6,7 @@ import { ReceiptsView } from "./components/ReceiptsView.tsx";
 import { TradeView } from "./components/TradeView.tsx";
 import { Intro, type Tab } from "./intro/Intro.tsx";
 import { LetterPortal } from "./intro/LetterPortal.tsx";
+import { Opening } from "./intro/Opening.tsx";
 import { contractUrl, deployment, txUrl } from "./lib/chain.ts";
 import { shortAddress, toDollars, usd } from "./lib/format.ts";
 import { reducedMotion, scrollTo } from "./lib/scroll.ts";
@@ -36,6 +37,10 @@ export function App() {
   const { assets, rows, positions, problem, reload } = useMarkets(wallet.address);
   const [tab, setTab] = useState<Tab>(linkedTab() ?? "markets");
   const [intro, setIntro] = useState(() => !linkedTab());
+  // The umbrella opens once per visit. The intro waits behind it, so its own animations start in view.
+  const [opening, setOpening] = useState<"rain" | "parting" | "over">(() => (intro && !reducedMotion() ? "rain" : "over"));
+  const partOpening = useCallback(() => setOpening("parting"), []);
+  const endOpening = useCallback(() => setOpening("over"), []);
   const appTop = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,10 +65,6 @@ export function App() {
     history.replaceState(null, "", location.pathname + location.search);
     scrollTo(0);
   };
-  // Asked for from inside the app, the intro appears above it. Start it from the top.
-  useLayoutEffect(() => {
-    if (intro) scrollTo(0);
-  }, [intro]);
 
   const act: Act = useCallback(
     async (work) => {
@@ -151,10 +152,16 @@ export function App() {
       </main>
     </>
   );
-  const portal = intro && !reducedMotion();
+  const showing = intro && opening !== "rain";
+  // The intro appears above the app. Start it from the top.
+  useLayoutEffect(() => {
+    if (showing) scrollTo(0);
+  }, [showing]);
+  const portal = showing && !reducedMotion();
   return (
     <BusyLabel value={busyLabel}>
-      {intro && <Intro assets={assets} rows={rows} onOpen={openTab} />}
+      {opening !== "over" && <Opening onCover={partOpening} onDone={endOpening} />}
+      {showing && <Intro assets={assets} rows={rows} onOpen={openTab} />}
       {portal && <LetterPortal onOpen={() => openTab(tab)}>{screen}</LetterPortal>}
       {/* The app starts exactly where the portal's last screen is, under it. */}
       <div ref={appTop} className={`min-h-screen ${portal ? "-mt-[100svh]" : ""}`}>
