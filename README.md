@@ -8,7 +8,7 @@
 
 The contract does the jobs a trusted operator usually does. It sets each market's opening chance from an on-chain oracle, keeps the pool's price in line with that oracle, and settles from the oracle's own price history. Nobody types in a result. Tokenized stocks are the one exception: [our bot posts those prices](#tokenized-stocks), and anyone can check them.
 
-**Try it: [biggamer123.github.io/brolly](https://biggamer123.github.io/brolly/)**
+**Try it: [biggamer123.github.io/brolly](https://biggamer123.github.io/brolly/)** · **[Watch the demo](https://youtu.be/b4kmPq5eddE)** (1:47)
 
 > Stellar **testnet** only, with test money. Not audited.
 
